@@ -10,6 +10,10 @@ extends HBoxContainer
 var controller: InterrogationController
 var dialogue_box: DialogueBox
 
+enum PendingType { NONE, QUESTION, LIE }
+var _pending_type: PendingType = PendingType.NONE
+var _pending_statement: Evidence = null
+
 ## Injected by whatever assembles the room scene (interrogation_room.gd), since
 ## this panel needs a live controller + suspect + dialogue box to operate on.
 func setup(p_controller: InterrogationController, p_dialogue_box: DialogueBox) -> void:
@@ -24,6 +28,7 @@ func _ready() -> void:
 	coerce_button.pressed.connect(_on_coerce_pressed)
 
 func _on_talk_pressed() -> void:
+	_clear_pending()  # pressing a different action cancels any armed Question/Lie
 	var result: Dictionary = controller._talk()
 	if not result.get("success", false) and result.get("reason", "") == "no_budget":
 		dialogue_box.show_message("No budget left today.")
@@ -38,9 +43,6 @@ func _on_talk_pressed() -> void:
 	else:
 		dialogue_box.show_message("They stay quiet.")
 
-## Question/Lie need a statement chosen first — for now, auto-picks the first
-## available one. A real statement-selection UI (list/picker) is a separate
-## piece we haven't built yet; flagging that this is a placeholder.
 func _get_first_statement() -> Evidence:
 	if controller.suspect.available_statements.is_empty():
 		return null
@@ -50,17 +52,57 @@ func _on_question_pressed() -> void:
 	var statement: Evidence = _get_first_statement()
 	if statement == null:
 		dialogue_box.show_message("Nothing to ask about yet — try Talk first.")
+		_clear_pending()
 		return
-	var result: Dictionary = controller.question(statement)
-	_show_result("Question", result)
+
+	if _pending_type == PendingType.QUESTION and _pending_statement == statement:
+		# Second press on the same armed action — commit it.
+		var result: Dictionary = controller.question(statement)
+		_show_result("Question", result)
+		_clear_pending()
+	else:
+		# First press — arm it, show flavor text, wait for confirm.
+		_clear_pending()
+		_pending_type = PendingType.QUESTION
+		_pending_statement = statement
+		var chance: float = controller.preview_success_chance(true, statement)
+		dialogue_box.show_message(controller.flavor_text_for_chance(chance))
+		_arm_button(question_button)
 
 func _on_lie_pressed() -> void:
 	var statement: Evidence = _get_first_statement()
 	if statement == null:
 		dialogue_box.show_message("Nothing to build a lie from yet — try Talk first.")
+		_clear_pending()
 		return
-	var result: Dictionary = controller.lie(statement)
-	_show_result("Lie", result)
+
+	if _pending_type == PendingType.LIE and _pending_statement == statement:
+		var result: Dictionary = controller.lie(statement)
+		_show_result("Lie", result)
+		_clear_pending()
+	else:
+		_clear_pending()
+		_pending_type = PendingType.LIE
+		_pending_statement = statement
+		var chance: float = controller.preview_success_chance(false, statement)
+		dialogue_box.show_message(controller.flavor_text_for_chance(chance))
+		_arm_button(lie_button)
+
+func _on_threaten_pressed() -> void:
+	_clear_pending()
+	var result: Dictionary = controller.threaten()
+	if result.get("reason", "") == "no_budget":
+		dialogue_box.show_message("No budget left today.")
+		return
+	dialogue_box.show_message("You lean in hard.")
+
+func _on_coerce_pressed() -> void:
+	_clear_pending()
+	var result: Dictionary = controller.coerce()
+	if result.get("reason", "") == "no_budget":
+		dialogue_box.show_message("No budget left today.")
+		return
+	dialogue_box.show_message("You ease off, offer them a way out.")
 
 func _show_result(action_name: String, result: Dictionary) -> void:
 	if result.get("reason", "") == "no_budget":
@@ -74,16 +116,15 @@ func _show_result(action_name: String, result: Dictionary) -> void:
 	else:
 		dialogue_box.show_message("%s falls flat. They pull back." % action_name)
 
-func _on_threaten_pressed() -> void:
-	var result: Dictionary = controller.threaten()
-	if result.get("reason", "") == "no_budget":
-		dialogue_box.show_message("No budget left today.")
-		return
-	dialogue_box.show_message("You lean in hard.")
+## Visually marks which button is "armed" awaiting a second press — plain text
+## change for now; a real highlight/glow is a Phase 3 art pass, not logic.
+func _arm_button(button: Button) -> void:
+	button.text = button.text + " ?"
 
-func _on_coerce_pressed() -> void:
-	var result: Dictionary = controller.coerce()
-	if result.get("reason", "") == "no_budget":
-		dialogue_box.show_message("No budget left today.")
-		return
-	dialogue_box.show_message("You ease off, offer them a way out.")
+func _clear_pending() -> void:
+	if _pending_type == PendingType.QUESTION:
+		question_button.text = "Question"
+	elif _pending_type == PendingType.LIE:
+		lie_button.text = "Lie"
+	_pending_type = PendingType.NONE
+	_pending_statement = null

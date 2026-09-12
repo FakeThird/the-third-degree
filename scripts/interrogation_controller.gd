@@ -165,3 +165,19 @@ func lie(statement: Evidence) -> Dictionary:
 func _check_confession(was_coerced: bool) -> void:
 	if suspect.resolve >= 100.0:
 		GameState.register_confession(was_coerced)
+		
+## Placeholder flavor lines — thresholds and wording are a first draft only,
+## not specified anywhere in the design doc. Revisit properly in Phase 4.
+func flavor_text_for_chance(chance: float) -> String:
+	if chance == 0.0:
+		return "There is no chance of this succeeding."
+	elif chance < 20.0:
+		return "I don't believe this will work."
+	elif chance < 40.0:
+		return "There's a low-chance of this working."
+	elif chance < 60.0:
+		return "This could go either way."
+	elif chance < 80.0:
+		return "This has a good chance of working."
+	else:
+		return "This will be extremely effective."

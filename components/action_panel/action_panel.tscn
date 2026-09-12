@@ -9,24 +9,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+size_flags_horizontal = 3
 script = ExtResource("1_ypuqg")
 
-[node name="Tal" type="Button" parent="." unique_id=833037247]
+[node name="TalkButton" type="Button" parent="." unique_id=833037247]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Talk"
 
 [node name="QuestionButton" type="Button" parent="." unique_id=56297108]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Question"
 
 [node name="LieButton" type="Button" parent="." unique_id=494832111]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Lie"
 
 [node name="ThreatenButton" type="Button" parent="." unique_id=146158043]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Threaten"
 
 [node name="CoerceButton" type="Button" parent="." unique_id=192535118]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Coerce"
