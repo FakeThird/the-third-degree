@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cbl5nlfcem0iv"]
+
+[ext_resource type="Script" uid="uid://c67xrac4pib5x" path="res://components/clock_display/clock_display.gd" id="1_1fgj3"]
+
+[node name="ClockDisplay" type="Label" unique_id=1167471755]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "Day 1 — Action 0"
+script = ExtResource("1_1fgj3")
