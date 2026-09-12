@@ -2,7 +2,15 @@ class_name InterrogationController
 extends Node
 
 @export var suspect: Suspect
-@export var resolve_gain_per_success: float = 45.0  # see note below
+
+## Resolve gain when a Question matches the suspect's real evidence tag — deterministic, no roll.
+@export var resolve_gain_matched: float = 60.0
+
+## Resolve gain when a Lie, or a mismatched Question, succeeds via the chance formula.
+@export var resolve_gain_per_success: float = 45.0
+
+## Small resolve gain Threaten/Coerce can land as a bonus when pushing Guard near an extreme.
+@export var resolve_gain_bonus: float = 15.0
 
 func _talk() -> Dictionary:
 	if not GameState.spend_budget("talk"):
@@ -32,6 +40,38 @@ func _guard_shift(nature_mod: float, positive: bool) -> float:
 	var magnitude: float = randf_range(15.0, 25.0) + nature_mod
 	return magnitude if positive else -magnitude
 
+## Failed Lie / mismatched Question no longer costs Resolve — instead it pushes Guard
+## further toward whichever extreme it's already leaning. See flagged assumption above
+## if you meant a fixed direction instead of "amplify current lean."
+func _push_guard_to_extreme() -> void:
+	var magnitude: float = randf_range(15.0, 25.0)
+	if suspect.current_guard >= 50.0:
+		suspect.current_guard = clamp(suspect.current_guard + magnitude, 0.0, 100.0)
+	else:
+		suspect.current_guard = clamp(suspect.current_guard - magnitude, 0.0, 100.0)
+	SignalBus.guard_changed.emit(suspect.current_guard)
+	if suspect.current_guard <= 0.0:
+		SignalBus.suspect_ejected.emit("shutdown")
+
+func _maybe_bonus_statement(near_extreme: bool) -> Evidence:
+	if near_extreme and randf() < 0.10 and not suspect.statement_pool.is_empty():
+		var ev: Evidence = suspect.statement_pool.pop_front()
+		suspect.available_statements.append(ev)
+		SignalBus.statement_revealed.emit(ev)
+		return ev
+	return null
+
+## New: Threaten/Coerce landing near an extreme also get an independent chance to
+## nudge Resolve directly. Treated as a coerced gain since it comes from pressure,
+## not evidence — flagging that call, it's not explicit in the doc.
+func _maybe_bonus_resolve(near_extreme: bool) -> bool:
+	if near_extreme and randf() < 0.10:
+		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_bonus)
+		SignalBus.resolve_changed.emit(suspect.resolve)
+		_check_confession(true)
+		return true
+	return false
+
 func threaten() -> Dictionary:
 	if not GameState.spend_budget("threaten"):
 		return {"success": false, "reason": "no_budget"}
@@ -40,13 +80,15 @@ func threaten() -> Dictionary:
 	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, false), 0.0, 100.0)
 	SignalBus.guard_changed.emit(suspect.current_guard)
 
-	var bonus: Evidence = _maybe_bonus_statement(suspect.current_guard <= 15.0)
+	var near_extreme: bool = suspect.current_guard <= 15.0
+	var bonus_statement: Evidence = _maybe_bonus_statement(near_extreme)
+	var bonus_resolve: bool = _maybe_bonus_resolve(near_extreme)
 
 	if suspect.current_guard <= 0.0:
 		SignalBus.suspect_ejected.emit("shutdown")
 
 	SignalBus.action_performed.emit("threaten", true)
-	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus}
+	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus_statement, "bonus_resolve": bonus_resolve}
 
 func coerce() -> Dictionary:
 	if not GameState.spend_budget("coerce"):
@@ -56,18 +98,12 @@ func coerce() -> Dictionary:
 	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, true), 0.0, 100.0)
 	SignalBus.guard_changed.emit(suspect.current_guard)
 
-	var bonus: Evidence = _maybe_bonus_statement(suspect.current_guard >= 85.0)
+	var near_extreme: bool = suspect.current_guard >= 85.0
+	var bonus_statement: Evidence = _maybe_bonus_statement(near_extreme)
+	var bonus_resolve: bool = _maybe_bonus_resolve(near_extreme)
 
 	SignalBus.action_performed.emit("coerce", true)
-	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus}
-
-func _maybe_bonus_statement(near_extreme: bool) -> Evidence:
-	if near_extreme and randf() < 0.10 and not suspect.statement_pool.is_empty():
-		var ev: Evidence = suspect.statement_pool.pop_front()
-		suspect.available_statements.append(ev)
-		SignalBus.statement_revealed.emit(ev)
-		return ev
-	return null
+	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus_statement, "bonus_resolve": bonus_resolve}
 
 func _success_chance(is_question: bool, statement: Evidence) -> float:
 	var sweet_spot_bonus: float = 30.0 - abs(suspect.current_guard - 50.0) * 0.6
@@ -83,17 +119,28 @@ func question(statement: Evidence) -> Dictionary:
 	if not GameState.spend_budget("question"):
 		return {"success": false, "reason": "no_budget"}
 
-	var chance := _success_chance(true, statement)
-	var hit := randf() * 100.0 < chance
 	suspect.available_statements.erase(statement)
 
+	if statement.is_matched:
+		# Matched: deterministic, high gain, never coerced.
+		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_matched)
+		SignalBus.resolve_changed.emit(suspect.resolve)
+		_check_confession(false)
+		SignalBus.action_performed.emit("question", true)
+		return {"success": true, "chance": 100.0, "matched": true}
+
+	# Mismatched: chance-based, mirrors Lie's mechanics (uses lie_modifier, not question_modifier).
+	var chance := _success_chance(false, statement)
+	var hit := randf() * 100.0 < chance
 	if hit:
 		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_per_success)
 		SignalBus.resolve_changed.emit(suspect.resolve)
-		_check_confession(not statement.is_matched)
+		_check_confession(true)
+	else:
+		_push_guard_to_extreme()
 
 	SignalBus.action_performed.emit("question", hit)
-	return {"success": hit, "chance": chance}
+	return {"success": hit, "chance": chance, "matched": false}
 
 func lie(statement: Evidence) -> Dictionary:
 	if not statement in suspect.available_statements:
@@ -108,7 +155,9 @@ func lie(statement: Evidence) -> Dictionary:
 	if hit:
 		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_per_success)
 		SignalBus.resolve_changed.emit(suspect.resolve)
-		_check_confession(true)  # Lie fabricates a connection — a landed Lie is always coerced
+		_check_confession(true)
+	else:
+		_push_guard_to_extreme()
 
 	SignalBus.action_performed.emit("lie", hit)
 	return {"success": hit, "chance": chance}
