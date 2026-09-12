@@ -1,3 +1,4 @@
+# SignalBus Autoload
 extends Node
 
 signal action_performed(action_name: String, success: bool)

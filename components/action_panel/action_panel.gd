@@ -1,37 +1,67 @@
 class_name ActionPanel
 extends HBoxContainer
 
+# --- Enums ---
+enum PendingType { NONE, QUESTION, LIE }
+
+
+# --- Onready references ---
 @onready var talk_button: Button = $TalkButton
 @onready var question_button: Button = $QuestionButton
 @onready var lie_button: Button = $LieButton
 @onready var threaten_button: Button = $ThreatenButton
 @onready var coerce_button: Button = $CoerceButton
 
-var statement_picker: StatementPicker
+
+# --- Public state ---
 var controller: InterrogationController
 var dialogue_box: DialogueBox
+var statement_picker: StatementPicker
 
-enum PendingType { NONE, QUESTION, LIE }
+
+# --- Private state ---
 var _pending_type: PendingType = PendingType.NONE
 var _pending_statement: Evidence = null
+var _picker_pending_type: PendingType = PendingType.NONE
 
-## Injected by whatever assembles the room scene (interrogation_room.gd), since
-## this panel needs a live controller + suspect + dialogue box to operate on.
+
+# --- Virtual methods ---
 func _ready() -> void:
 	talk_button.pressed.connect(_on_talk_pressed)
 	question_button.pressed.connect(_on_question_pressed)
 	lie_button.pressed.connect(_on_lie_pressed)
 	threaten_button.pressed.connect(_on_threaten_pressed)
 	coerce_button.pressed.connect(_on_coerce_pressed)
-	
-# update setup() to accept it
+
+
+# --- Public methods ---
+## Injected by whatever assembles the room scene, since this panel needs a
+## live controller + suspect + dialogue box + statement picker to operate on.
 func setup(p_controller: InterrogationController, p_dialogue_box: DialogueBox, p_statement_picker: StatementPicker) -> void:
 	controller = p_controller
 	dialogue_box = p_dialogue_box
 	statement_picker = p_statement_picker
 	statement_picker.statement_selected.connect(_on_statement_selected)
 
-var _picker_pending_type: PendingType = PendingType.NONE
+
+# --- Private methods ---
+func _on_talk_pressed() -> void:
+	_clear_pending()  # pressing a different action cancels any armed Question/Lie
+	var result: Dictionary = controller._talk()
+	if not result.get("success", false) and result.get("reason", "") == "no_budget":
+		dialogue_box.show_message("No budget left today.")
+		return
+	if result["success"]:
+		var msg := "You get them talking."
+		if result.get("nature_revealed", false):
+			msg += " Something about them becomes clearer."
+		if result.get("statement", null) != null:
+			msg += " They let something slip."
+		dialogue_box.show_message(msg)
+	else:
+		dialogue_box.show_message("They stay quiet.")
+
+
 func _on_question_pressed() -> void:
 	if _pending_type == PendingType.QUESTION and _pending_statement != null:
 		# Already armed from a previous press — this click confirms it.
@@ -49,6 +79,7 @@ func _on_question_pressed() -> void:
 	_picker_pending_type = PendingType.QUESTION
 	statement_picker.open_with(controller.suspect.available_statements)
 
+
 func _on_lie_pressed() -> void:
 	if _pending_type == PendingType.LIE and _pending_statement != null:
 		var statement: Evidence = _pending_statement
@@ -65,6 +96,25 @@ func _on_lie_pressed() -> void:
 	_picker_pending_type = PendingType.LIE
 	statement_picker.open_with(controller.suspect.available_statements)
 
+
+func _on_threaten_pressed() -> void:
+	_clear_pending()
+	var result: Dictionary = controller.threaten()
+	if result.get("reason", "") == "no_budget":
+		dialogue_box.show_message("No budget left today.")
+		return
+	dialogue_box.show_message("You lean in hard.")
+
+
+func _on_coerce_pressed() -> void:
+	_clear_pending()
+	var result: Dictionary = controller.coerce()
+	if result.get("reason", "") == "no_budget":
+		dialogue_box.show_message("No budget left today.")
+		return
+	dialogue_box.show_message("You ease off, offer them a way out.")
+
+
 func _on_statement_selected(statement: Evidence) -> void:
 	if _picker_pending_type == PendingType.QUESTION:
 		_pending_type = PendingType.QUESTION
@@ -79,39 +129,8 @@ func _on_statement_selected(statement: Evidence) -> void:
 		dialogue_box.show_message(controller.flavor_text_for_chance(chance))
 		_arm_button(lie_button)
 	_picker_pending_type = PendingType.NONE
-	
-func _on_talk_pressed() -> void:
-	_clear_pending()  # pressing a different action cancels any armed Question/Lie
-	var result: Dictionary = controller._talk()
-	if not result.get("success", false) and result.get("reason", "") == "no_budget":
-		dialogue_box.show_message("No budget left today.")
-		return
-	if result["success"]:
-		var msg := "You get them talking."
-		if result.get("nature_revealed", false):
-			msg += " Something about them becomes clearer."
-		if result.get("statement", null) != null:
-			msg += " They let something slip."
-		dialogue_box.show_message(msg)
-	else:
-		dialogue_box.show_message("They stay quiet.")
 
-func _on_threaten_pressed() -> void:
-	_clear_pending()
-	var result: Dictionary = controller.threaten()
-	if result.get("reason", "") == "no_budget":
-		dialogue_box.show_message("No budget left today.")
-		return
-	dialogue_box.show_message("You lean in hard.")
 
-func _on_coerce_pressed() -> void:
-	_clear_pending()
-	var result: Dictionary = controller.coerce()
-	if result.get("reason", "") == "no_budget":
-		dialogue_box.show_message("No budget left today.")
-		return
-	dialogue_box.show_message("You ease off, offer them a way out.")
-	
 func _show_result(action_name: String, result: Dictionary) -> void:
 	if result.get("reason", "") == "no_budget":
 		dialogue_box.show_message("No budget left today.")
@@ -124,15 +143,15 @@ func _show_result(action_name: String, result: Dictionary) -> void:
 	else:
 		dialogue_box.show_message("%s falls flat. They pull back." % action_name)
 
+
 ## Visually marks which button is "armed" awaiting a second press — plain text
 ## change for now; a real highlight/glow is a Phase 3 art pass, not logic.
 func _arm_button(button: Button) -> void:
 	button.text = button.text + " ?"
 
+
 func _clear_pending() -> void:
 	if _pending_type == PendingType.QUESTION:
 		question_button.text = "Question"
 	elif _pending_type == PendingType.LIE:
-		lie_button.text = "Lie"
-	_pending_type = PendingType.NONE
-	_pending_statement = null
+		lie_button.text =

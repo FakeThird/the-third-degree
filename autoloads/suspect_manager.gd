@@ -1,3 +1,4 @@
+# SuspectManager Autoload
 extends Node
 
 # Ordered per-act suspect resource paths. Extend these arrays as you add
