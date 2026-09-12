@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://b2tpcurb3okox"]
+
+[ext_resource type="Script" uid="uid://b701u7sm6nuf8" path="res://components/dialogue_box/dialogue_box.gd" id="1_pv6h8"]
+
+[node name="DialogueBox" type="PanelContainer" unique_id=925525386]
+custom_minimum_size = Vector2(400, 120)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pv6h8")
+
+[node name="Content" type="VBoxContainer" parent="." unique_id=86511986]
+layout_mode = 2
+
+[node name="MessageLabel" type="Label" parent="Content" unique_id=1479119324]
+layout_mode = 2
+
+[node name="ChanceLabel" type="Label" parent="Content" unique_id=759584006]
+layout_mode = 2

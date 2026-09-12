@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dy13s6013n7m5"]
+
+[ext_resource type="Script" uid="uid://gi6s2nu1lt5r" path="res://components/action_panel/action_panel.gd" id="1_ypuqg"]
+
+[node name="ActionPanel" type="HBoxContainer" unique_id=1640138405]
+custom_minimum_size = Vector2(500, 50)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ypuqg")
+
+[node name="Tal" type="Button" parent="." unique_id=833037247]
+layout_mode = 2
+text = "Talk"
+
+[node name="QuestionButton" type="Button" parent="." unique_id=56297108]
+layout_mode = 2
+text = "Question"
+
+[node name="LieButton" type="Button" parent="." unique_id=494832111]
+layout_mode = 2
+text = "Lie"
+
+[node name="ThreatenButton" type="Button" parent="." unique_id=146158043]
+layout_mode = 2
+text = "Threaten"
+
+[node name="CoerceButton" type="Button" parent="." unique_id=192535118]
+layout_mode = 2
+text = "Coerce"
