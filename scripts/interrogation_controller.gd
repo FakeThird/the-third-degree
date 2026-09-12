@@ -1,0 +1,118 @@
+class_name InterrogationController
+extends Node
+
+@export var suspect: Suspect
+@export var resolve_gain_per_success: float = 45.0  # see note below
+
+func _talk() -> Dictionary:
+	if not GameState.spend_budget("talk"):
+		return {"success": false, "reason": "no_budget"}
+
+	suspect.talks_used += 1
+	var chance: float = max(0.15, 0.70 - (suspect.talks_used * 0.20))
+	var hit := randf() < chance
+
+	var result := {"success": hit, "nature_revealed": false, "statement": null}
+
+	if hit:
+		if not suspect.nature_revealed and suspect.nature:
+			suspect.nature_revealed = true
+			result["nature_revealed"] = true
+			SignalBus.nature_revealed.emit(suspect.nature)
+		if not suspect.statement_pool.is_empty():
+			var ev: Evidence = suspect.statement_pool.pop_front()
+			suspect.available_statements.append(ev)
+			result["statement"] = ev
+			SignalBus.statement_revealed.emit(ev)
+
+	SignalBus.action_performed.emit("talk", hit)
+	return result
+
+func _guard_shift(nature_mod: float, positive: bool) -> float:
+	var magnitude: float = randf_range(15.0, 25.0) + nature_mod
+	return magnitude if positive else -magnitude
+
+func threaten() -> Dictionary:
+	if not GameState.spend_budget("threaten"):
+		return {"success": false, "reason": "no_budget"}
+
+	var nature_mod: float = suspect.nature.threaten_guard_modifier if (suspect.nature_revealed and suspect.nature) else 0.0
+	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, false), 0.0, 100.0)
+	SignalBus.guard_changed.emit(suspect.current_guard)
+
+	var bonus: Evidence = _maybe_bonus_statement(suspect.current_guard <= 15.0)
+
+	if suspect.current_guard <= 0.0:
+		SignalBus.suspect_ejected.emit("shutdown")
+
+	SignalBus.action_performed.emit("threaten", true)
+	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus}
+
+func coerce() -> Dictionary:
+	if not GameState.spend_budget("coerce"):
+		return {"success": false, "reason": "no_budget"}
+
+	var nature_mod: float = suspect.nature.coerce_guard_modifier if (suspect.nature_revealed and suspect.nature) else 0.0
+	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, true), 0.0, 100.0)
+	SignalBus.guard_changed.emit(suspect.current_guard)
+
+	var bonus: Evidence = _maybe_bonus_statement(suspect.current_guard >= 85.0)
+
+	SignalBus.action_performed.emit("coerce", true)
+	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus}
+
+func _maybe_bonus_statement(near_extreme: bool) -> Evidence:
+	if near_extreme and randf() < 0.10 and not suspect.statement_pool.is_empty():
+		var ev: Evidence = suspect.statement_pool.pop_front()
+		suspect.available_statements.append(ev)
+		SignalBus.statement_revealed.emit(ev)
+		return ev
+	return null
+
+func _success_chance(is_question: bool, statement: Evidence) -> float:
+	var sweet_spot_bonus: float = 30.0 - abs(suspect.current_guard - 50.0) * 0.6
+	var nature_mod: float = 0.0
+	if suspect.nature_revealed and suspect.nature:
+		nature_mod = suspect.nature.question_modifier if is_question else suspect.nature.lie_modifier
+	var evidence_bonus: float = (25.0 if statement.is_matched else 0.0) if is_question else 0.0
+	return clamp(20.0 + sweet_spot_bonus + nature_mod + evidence_bonus, 5.0, 95.0)
+
+func question(statement: Evidence) -> Dictionary:
+	if not statement in suspect.available_statements:
+		return {"success": false, "reason": "no_statement"}
+	if not GameState.spend_budget("question"):
+		return {"success": false, "reason": "no_budget"}
+
+	var chance := _success_chance(true, statement)
+	var hit := randf() * 100.0 < chance
+	suspect.available_statements.erase(statement)
+
+	if hit:
+		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_per_success)
+		SignalBus.resolve_changed.emit(suspect.resolve)
+		_check_confession(not statement.is_matched)
+
+	SignalBus.action_performed.emit("question", hit)
+	return {"success": hit, "chance": chance}
+
+func lie(statement: Evidence) -> Dictionary:
+	if not statement in suspect.available_statements:
+		return {"success": false, "reason": "no_statement"}
+	if not GameState.spend_budget("lie"):
+		return {"success": false, "reason": "no_budget"}
+
+	var chance := _success_chance(false, statement)
+	var hit := randf() * 100.0 < chance
+	suspect.available_statements.erase(statement)
+
+	if hit:
+		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_per_success)
+		SignalBus.resolve_changed.emit(suspect.resolve)
+		_check_confession(true)  # Lie fabricates a connection — a landed Lie is always coerced
+
+	SignalBus.action_performed.emit("lie", hit)
+	return {"success": hit, "chance": chance}
+
+func _check_confession(was_coerced: bool) -> void:
+	if suspect.resolve >= 100.0:
+		GameState.register_confession(was_coerced)
