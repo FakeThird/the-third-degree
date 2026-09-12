@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bmp6jy44beuwk"]
+
+[ext_resource type="Script" uid="uid://bh6p0ja3d8i43" path="res://components/guard_bar/guard_bar.gd" id="1_cfpng"]
+
+[node name="GuardBar" type="Control" unique_id=310806897]
+custom_minimum_size = Vector2(32, 400)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cfpng")

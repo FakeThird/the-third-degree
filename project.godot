@@ -21,6 +21,11 @@ GameState="*uid://bsnr0uw1pue2x"
 SignalBus="*uid://pl2gtb8m2a8o"
 SuspectManager="*uid://c63yomerwprmu"
 
+[display]
+
+window/size/viewport_width=1024
+window/size/viewport_height=768
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
