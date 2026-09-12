@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://nck07xj6lafd"]
+
+[ext_resource type="Script" uid="uid://btqvp487x17n" path="res://components/profile_overlay/profile_overlay.gd" id="1_ldf1i"]
+
+[node name="ProfileOverlay" type="PanelContainer" unique_id=43573229]
+visible = false
+custom_minimum_size = Vector2(450, 350)
+script = ExtResource("1_ldf1i")
+
+[node name="Content" type="VBoxContainer" parent="." unique_id=1321768002]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="Content" unique_id=1944809439]
+layout_mode = 2
+
+[node name="CrimeLabel" type="Label" parent="Content" unique_id=481281535]
+layout_mode = 2
+
+[node name="KnownStatementsList" type="VBoxContainer" parent="Content" unique_id=536916675]
+layout_mode = 2
+
+[node name="CloseButton" type="Button" parent="." unique_id=1040111098]
+layout_mode = 2
