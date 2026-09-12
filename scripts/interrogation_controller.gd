@@ -16,8 +16,8 @@ func _talk() -> Dictionary:
 	if not GameState.spend_budget("talk"):
 		return {"success": false, "reason": "no_budget"}
 
-	suspect.talks_used += 1
 	var chance: float = max(0.15, 0.70 - (suspect.talks_used * 0.20))
+	suspect.talks_used += 1
 	var hit := randf() < chance
 
 	var result := {"success": hit, "nature_revealed": false, "statement": null}
@@ -35,7 +35,7 @@ func _talk() -> Dictionary:
 
 	SignalBus.action_performed.emit("talk", hit)
 	return result
-
+	
 func _guard_shift(nature_mod: float, positive: bool) -> float:
 	var magnitude: float = randf_range(15.0, 25.0) + nature_mod
 	return magnitude if positive else -magnitude
