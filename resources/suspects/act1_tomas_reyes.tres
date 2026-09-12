@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/defensive.tres" id="1_nnkpp"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_t6cis"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_fypfx"]
+
+[sub_resource type="Resource" id="Resource_1p22s"]
+script = ExtResource("3_fypfx")
+statement_text = "Insists the other man swung first."
+evidence_tag = "assault_selfdefense"
+
+[sub_resource type="Resource" id="Resource_t86fo"]
+script = ExtResource("3_fypfx")
+statement_text = "Bar's security footage shows him throwing the first punch."
+evidence_tag = "assault"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_yqvvx"]
+script = ExtResource("3_fypfx")
+statement_text = "Claims he doesn't remember the fight clearly."
+evidence_tag = "assault_selfdefense"
+
+[resource]
+script = ExtResource("2_t6cis")
+suspect_name = "Tomas Reyes"
+crime_description = "Assault — bar fight, one victim hospitalized."
+crime_tag = "assault"
+base_guard = 60.0
+nature = ExtResource("1_nnkpp")
+statement_pool = Array[ExtResource("3_fypfx")]([SubResource("Resource_1p22s"), SubResource("Resource_t86fo"), SubResource("Resource_yqvvx")])

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/nervous.tres" id="1_q7kan"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_pf5ng"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_xwpo2"]
+
+[sub_resource type="Resource" id="Resource_rbp44"]
+script = ExtResource("3_xwpo2")
+statement_text = "Says she was just walking her dog nearby."
+evidence_tag = "trespass_alibi"
+
+[sub_resource type="Resource" id="Resource_ks0ns"]
+script = ExtResource("3_xwpo2")
+statement_text = "Property owner's doorbell camera has her on the porch at 2am."
+evidence_tag = "trespass"
+is_matched = true
+
+[resource]
+script = ExtResource("2_pf5ng")
+suspect_name = "Priya Shah"
+crime_description = "Trespassing — entered a neighbor's property at night, no theft reported."
+crime_tag = "trespass"
+base_guard = 40.0
+nature = ExtResource("1_q7kan")
+statement_pool = Array[ExtResource("3_xwpo2")]([SubResource("Resource_rbp44"), SubResource("Resource_ks0ns")])

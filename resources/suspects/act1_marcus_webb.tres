@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/confident.tres" id="1_qytgb"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_in4k8"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_c5cx3"]
+
+[sub_resource type="Resource" id="Resource_fl0h1"]
+script = ExtResource("3_c5cx3")
+statement_text = "Claims he was home all night."
+evidence_tag = "theft_alibi"
+
+[sub_resource type="Resource" id="Resource_aeygv"]
+script = ExtResource("3_c5cx3")
+statement_text = "Store camera log matches his card timestamp."
+evidence_tag = "theft"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_wdv36"]
+script = ExtResource("3_c5cx3")
+statement_text = "Says a friend can vouch for him."
+evidence_tag = "theft_alibi"
+
+[resource]
+script = ExtResource("2_in4k8")
+suspect_name = "Marcus Webb"
+crime_description = "Theft — convenience store, security footage places him at the register after hours."
+crime_tag = "theft"
+base_guard = 55.0
+nature = ExtResource("1_qytgb")
+statement_pool = Array[ExtResource("3_c5cx3")]([SubResource("Resource_fl0h1"), SubResource("Resource_aeygv"), SubResource("Resource_wdv36")])

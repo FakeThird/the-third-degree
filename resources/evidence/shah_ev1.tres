@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_cjvut"]
+
+[resource]
+script = ExtResource("1_cjvut")
+statement_text = "Says she was just walking her dog nearby."
+evidence_tag = "trespass_alibi"

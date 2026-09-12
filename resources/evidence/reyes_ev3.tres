@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_o68hf"]
+
+[resource]
+script = ExtResource("1_o68hf")
+statement_text = "Claims he doesn't remember the fight clearly."
+evidence_tag = "assault_selfdefense"

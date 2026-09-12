@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/nature_data.gd" id="1_88uqe"]
+
+[resource]
+script = ExtResource("1_88uqe")
+nature_name = "Defensive"
+description = "Reads fabrication a mile off, but real evidence lands hard."
+question_modifier = 10.0
+lie_modifier = -20.0
+threaten_guard_modifier = 5.0
+coerce_guard_modifier = -5.0
