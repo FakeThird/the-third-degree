@@ -181,3 +181,6 @@ func flavor_text_for_chance(chance: float) -> String:
 		return "This has a good chance of working."
 	else:
 		return "This will be extremely effective."
+
+func preview_success_chance(is_question: bool, statement: Evidence) -> float:
+	return _success_chance(is_question, statement)

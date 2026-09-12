@@ -2,7 +2,7 @@
 extends Node
 
 var current_day: int = 1
-var day_budget_max: int = 12
+var day_budget_max: int = 30
 var day_budget_remaining: int = day_budget_max
 
 var quota_by_act: Dictionary = {
