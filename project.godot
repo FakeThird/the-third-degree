@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameState="*uid://bsnr0uw1pue2x"
 SignalBus="*uid://pl2gtb8m2a8o"
+SuspectManager="*uid://c63yomerwprmu"
 
 [physics]
 
