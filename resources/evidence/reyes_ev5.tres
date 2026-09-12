@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_n73kl"]
+
+[resource]
+script = ExtResource("1_n73kl")
+statement_text = "Bartender's statement confirms Reyes threw the first punch unprovoked."
+evidence_tag = "assault"
+is_matched = true

@@ -15,6 +15,17 @@ statement_text = "Property owner's doorbell camera has her on the porch at 2am."
 evidence_tag = "trespass"
 is_matched = true
 
+[sub_resource type="Resource" id="Resource_nx8dh"]
+script = ExtResource("3_xwpo2")
+statement_text = "Claims she thought it was her friend's house."
+evidence_tag = "trespass_alibi"
+
+[sub_resource type="Resource" id="Resource_8ij02"]
+script = ExtResource("3_xwpo2")
+statement_text = "Neighbor's phone footage confirms she tried the back door handle."
+evidence_tag = "trespass"
+is_matched = true
+
 [resource]
 script = ExtResource("2_pf5ng")
 suspect_name = "Priya Shah"
@@ -22,4 +33,4 @@ crime_description = "Trespassing — entered a neighbor's property at night, no 
 crime_tag = "trespass"
 base_guard = 40.0
 nature = ExtResource("1_q7kan")
-statement_pool = Array[ExtResource("3_xwpo2")]([SubResource("Resource_rbp44"), SubResource("Resource_ks0ns")])
+statement_pool = Array[ExtResource("3_xwpo2")]([SubResource("Resource_rbp44"), SubResource("Resource_ks0ns"), SubResource("Resource_nx8dh"), SubResource("Resource_8ij02")])

@@ -20,6 +20,17 @@ script = ExtResource("3_fypfx")
 statement_text = "Claims he doesn't remember the fight clearly."
 evidence_tag = "assault_selfdefense"
 
+[sub_resource type="Resource" id="Resource_6tnut"]
+script = ExtResource("3_fypfx")
+statement_text = "Says the victim started shouting threats first."
+evidence_tag = "assault_selfdefense"
+
+[sub_resource type="Resource" id="Resource_ugykh"]
+script = ExtResource("3_fypfx")
+statement_text = "Bartender's statement confirms Reyes threw the first punch unprovoked."
+evidence_tag = "assault"
+is_matched = true
+
 [resource]
 script = ExtResource("2_t6cis")
 suspect_name = "Tomas Reyes"
@@ -27,4 +38,4 @@ crime_description = "Assault — bar fight, one victim hospitalized."
 crime_tag = "assault"
 base_guard = 60.0
 nature = ExtResource("1_nnkpp")
-statement_pool = Array[ExtResource("3_fypfx")]([SubResource("Resource_1p22s"), SubResource("Resource_t86fo"), SubResource("Resource_yqvvx")])
+statement_pool = Array[ExtResource("3_fypfx")]([SubResource("Resource_1p22s"), SubResource("Resource_t86fo"), SubResource("Resource_yqvvx"), SubResource("Resource_6tnut"), SubResource("Resource_ugykh")])
