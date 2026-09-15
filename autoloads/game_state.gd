@@ -1,4 +1,3 @@
-# GameState Autoload
 extends Node
 
 # --- Constants ---
@@ -16,7 +15,6 @@ var current_day: int = 1
 var day_budget_max: int = 30
 var day_budget_remaining: int = day_budget_max
 
-# Quota keyed by act, not a standalone day formula — placeholder values, not final.
 var quota_by_act: Dictionary = {
 	1: 1,
 	2: 2,
@@ -24,10 +22,13 @@ var quota_by_act: Dictionary = {
 }
 var confessions_today: int = 0
 
-# Silent tallies — feed the Part 1 ending thresholds later.
 var total_confessions: int = 0
 var coerced_confessions: int = 0
 var days_quota_missed: int = 0
+
+# Prevents evaluate_quota() from double-firing if both the budget-exhaustion
+# path AND the roster-exhaustion path try to call it for the same day.
+var _quota_evaluated_today: bool = false
 
 
 # --- Public methods ---
@@ -37,7 +38,7 @@ func spend_budget(action_name: String) -> bool:
 		return false
 	day_budget_remaining -= cost
 	if day_budget_remaining <= 0:
-		_evaluate_quota()
+		evaluate_quota()
 	return true
 
 
@@ -53,16 +54,25 @@ func quota_required() -> int:
 	return quota_by_act.get(SuspectManager.current_act, 1)
 
 
-func start_new_day() -> void:
-	current_day += 1
-	day_budget_remaining = day_budget_max
-	confessions_today = 0
-	SignalBus.day_started.emit(current_day)
+## Public now (was _evaluate_quota, private) — called both when budget hits
+## zero mid-suspect (via spend_budget above) and when the suspect roster
+## empties with budget still remaining (called externally by ui_test_room.gd).
+## Guarded so it only ever fires once per day regardless of which path gets
+## there first.
+func evaluate_quota() -> void:
+	if _quota_evaluated_today:
+		return
+	_quota_evaluated_today = true
 
-
-# --- Private methods ---
-func _evaluate_quota() -> void:
 	var met := confessions_today >= quota_required()
 	if not met:
 		days_quota_missed += 1
 	SignalBus.day_ended.emit(met)
+
+
+func start_new_day() -> void:
+	current_day += 1
+	day_budget_remaining = day_budget_max
+	confessions_today = 0
+	_quota_evaluated_today = false
+	SignalBus.day_started.emit(current_day)
