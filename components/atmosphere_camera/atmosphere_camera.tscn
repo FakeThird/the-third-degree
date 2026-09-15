@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://qgir22mnhqax"]
+
+[ext_resource type="Script" uid="uid://c0ctlsnqrchc3" path="res://components/atmosphere_camera/atmosphere_camera.gd" id="1_ecq3q"]
+
+[node name="AtmosphereCamera" type="Camera2D" unique_id=1988024696]
+script = ExtResource("1_ecq3q")
