@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dy13s6013n7m5"]
 
 [ext_resource type="Script" uid="uid://gi6s2nu1lt5r" path="res://components/action_panel/action_panel.gd" id="1_ypuqg"]
+[ext_resource type="FontFile" uid="uid://umkf2m5faebd" path="res://assets/fonts/dogica/TTF/dogicabold.ttf" id="2_1hbln"]
 
 [node name="ActionPanel" type="HBoxContainer" unique_id=1640138405]
 custom_minimum_size = Vector2(500, 50)
@@ -15,24 +16,34 @@ script = ExtResource("1_ypuqg")
 [node name="TalkButton" type="Button" parent="." unique_id=833037247]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_1hbln")
+theme_override_font_sizes/font_size = 10
 text = "Talk"
 
 [node name="QuestionButton" type="Button" parent="." unique_id=56297108]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_1hbln")
+theme_override_font_sizes/font_size = 10
 text = "Question"
 
 [node name="LieButton" type="Button" parent="." unique_id=494832111]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_1hbln")
+theme_override_font_sizes/font_size = 10
 text = "Lie"
 
 [node name="ThreatenButton" type="Button" parent="." unique_id=146158043]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_1hbln")
+theme_override_font_sizes/font_size = 10
 text = "Threaten"
 
 [node name="CoerceButton" type="Button" parent="." unique_id=192535118]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_1hbln")
+theme_override_font_sizes/font_size = 10
 text = "Coerce"
