@@ -6,6 +6,7 @@
 script = ExtResource("1_lfvtr")
 nature_name = "Confident"
 description = "Hard to rattle; needs real evidence, not pressure, to move."
+display_name = "Confident"
 question_modifier = 15.0
 lie_modifier = -10.0
 threaten_guard_modifier = -5.0
