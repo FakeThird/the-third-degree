@@ -12,7 +12,6 @@ extends Control
 @export var extreme_warn_color: Color = Color(0.75, 0.1, 0.1, 0.5)
 
 # --- Private state ---
-var _guard_value: float = 50.0
 var _displayed_value: float = 50.0
 var _tween: Tween
 

@@ -1,25 +1,33 @@
 class_name DialogueBox
 extends PanelContainer
 
-signal opened
-signal closed
-
+# --- Enums ---
 enum State { HIDDEN, FILLING, COMPLETE }
 
+
+# --- Exported config ---
 @export var chars_per_second: float = 40.0
 
+
+# --- Onready references ---
 @onready var message_label: Label = $Margin/Content/MessageLabel
 @onready var chance_label: Label = $Margin/Content/ChanceLabel
 
+
+# --- Private state ---
 var _state: State = State.HIDDEN
 var _queue: Array[String] = []
 var _current_text: String = ""
 var _visible_chars: float = 0.0
 
 
+# --- Virtual methods ---
 func _ready() -> void:
 	hide()
 	set_process(false)
+	SignalBus.dialogue_queued.connect(_on_dialogue_queued)
+	print("DialogueBox ready, connected to dialogue_queued")
+
 
 
 func _input(event: InputEvent) -> void:
@@ -30,20 +38,21 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## New primary entry point — replaces single-string show_message for anything
-## that can produce more than one line (Talk's nature+statement reveal, the
-## Question/Lie dual-preview from Review).
-func queue_lines(lines: Array[String]) -> void:
+func _process(delta: float) -> void:
+	if _state != State.FILLING:
+		return
+	_visible_chars += chars_per_second * delta
+	message_label.visible_characters = int(_visible_chars)
+	if _visible_chars >= _current_text.length():
+		_complete_current_line()
+
+
+# --- Private methods ---
+func _on_dialogue_queued(lines: Array[String]) -> void:
 	if lines.is_empty():
 		return
 	_queue = lines.duplicate()
 	_show_next_line()
-
-
-## Kept for convenience / call-sites that only ever have one line.
-func show_message(text: String) -> void:
-	queue_lines([text])
-
 
 func _show_next_line() -> void:
 	if _queue.is_empty():
@@ -58,17 +67,7 @@ func _show_next_line() -> void:
 	set_process(true)
 	if not visible:
 		show()
-		opened.emit()
 		SignalBus.dialogue_box_opened.emit()
-
-
-func _process(delta: float) -> void:
-	if _state != State.FILLING:
-		return
-	_visible_chars += chars_per_second * delta
-	message_label.visible_characters = int(_visible_chars)
-	if _visible_chars >= _current_text.length():
-		_complete_current_line()
 
 
 func _complete_current_line() -> void:
@@ -88,5 +87,4 @@ func _handle_click() -> void:
 func _close() -> void:
 	_state = State.HIDDEN
 	hide()
-	closed.emit()
 	SignalBus.dialogue_box_closed.emit()

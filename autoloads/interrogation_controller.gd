@@ -1,22 +1,22 @@
-class_name InterrogationController
 extends Node
 
 # --- Exported config ---
-@export var suspect: Suspect
-
-## Resolve gain when a Question matches the suspect's real evidence tag — deterministic, no roll.
 @export var resolve_gain_matched: float = 60.0
-
-## Resolve gain when a Lie, or a mismatched Question, succeeds via the chance formula.
 @export var resolve_gain_per_success: float = 45.0
-
-## Small resolve gain Threaten/Coerce can land as a bonus when pushing Guard near an extreme.
 @export var resolve_gain_bonus: float = 15.0
 
 
+# --- Public state ---
+var suspect: Suspect
+
+
 # --- Public methods ---
-## Note: named with a leading underscore by convention, but called externally
-## (ActionPanel, test harness) — functionally public despite the name.
+func start_suspect(new_suspect: Suspect) -> void:
+	suspect = new_suspect
+	SignalBus.guard_changed.emit(suspect.current_guard)
+	SignalBus.resolve_changed.emit(suspect.resolve)
+
+
 func _talk() -> Dictionary:
 	if not GameState.spend_budget("talk"):
 		return {"success": false, "reason": "no_budget"}
@@ -51,14 +51,12 @@ func question(statement: Evidence) -> Dictionary:
 	suspect.available_statements.erase(statement)
 
 	if statement.is_matched:
-		# Matched: deterministic, high gain, never coerced.
 		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_matched)
 		SignalBus.resolve_changed.emit(suspect.resolve)
 		_check_confession(false)
 		SignalBus.action_performed.emit("question", true)
 		return {"success": true, "chance": 100.0, "matched": true}
 
-	# Mismatched: chance-based, mirrors Lie's mechanics (uses lie_modifier, not question_modifier).
 	var chance := _success_chance(false, statement)
 	var hit := randf() * 100.0 < chance
 	if hit:
@@ -128,15 +126,10 @@ func coerce() -> Dictionary:
 	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus_statement, "bonus_resolve": bonus_resolve}
 
 
-## Public preview — same math as the internal check, but read-only: no budget
-## spent, no statement consumed, no state mutated. This is what "shown before
-## you commit" (Part 2) actually calls.
 func preview_success_chance(is_question: bool, statement: Evidence) -> float:
 	return _success_chance(is_question, statement)
 
 
-## Placeholder flavor lines — thresholds and wording are a first draft only,
-## not specified anywhere in the design doc. Revisit properly in Phase 4.
 func flavor_text_for_chance(chance: float) -> String:
 	if chance == 0.0:
 		return "There is no chance of this succeeding."
@@ -158,8 +151,6 @@ func _guard_shift(nature_mod: float, positive: bool) -> float:
 	return magnitude if positive else -magnitude
 
 
-## Failed Lie / mismatched Question no longer costs Resolve — instead it pushes Guard
-## further toward whichever extreme it's already leaning (amplifies current lean).
 func _push_guard_to_extreme() -> void:
 	var magnitude: float = randf_range(15.0, 25.0)
 	if suspect.current_guard >= 50.0:
@@ -180,9 +171,6 @@ func _maybe_bonus_statement(near_extreme: bool) -> Evidence:
 	return null
 
 
-## Threaten/Coerce landing near an extreme also get an independent chance to
-## nudge Resolve directly. Treated as a coerced gain since it comes from
-## pressure, not evidence — not explicit in the design doc.
 func _maybe_bonus_resolve(near_extreme: bool) -> bool:
 	if near_extreme and randf() < 0.10:
 		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_bonus)
