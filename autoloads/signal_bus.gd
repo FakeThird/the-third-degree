@@ -24,3 +24,8 @@ signal profile_closed
 
 signal palette_tween_requested(dark_color: Color, light_color: Color, duration: float)
 signal dither_strength_tween_requested(new_strength: float, duration: float)
+
+signal monologue_requested(lines: Array[String])
+signal monologue_opened
+signal monologue_closed
+signal monologue_finished

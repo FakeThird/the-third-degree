@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EndingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/ending_data.gd" id="1_gp1rm"]
+
+[resource]
+script = ExtResource("1_gp1rm")
+id = "clean_hands"
+title = "Clean Hands"
+body_lines = Array[String](["Low tally. Quota mostly met.", "Nobody thanks you for it. Nobody needs to."])
+max_coerced_confessions = 3

@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://crgmytvkc3w1m"]
+
+[ext_resource type="Script" uid="uid://cgcfwawukygh1" path="res://components/monologue_screen/monologue_screen.gd" id="1_o7bu0"]
+[ext_resource type="FontFile" uid="uid://umkf2m5faebd" path="res://assets/fonts/dogica/TTF/dogicabold.ttf" id="2_6tv7g"]
+
+[node name="MonologueScreen" type="ColorRect" unique_id=714444336]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_o7bu0")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=969195888]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 100
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 100
+
+[node name="Label" type="Label" parent="Margin" unique_id=670987041]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_6tv7g")
+theme_override_font_sizes/font_size = 10
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2

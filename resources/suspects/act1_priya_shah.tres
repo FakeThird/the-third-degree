@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="Suspect" format=3]
 
 [ext_resource type="Resource" path="res://resources/natures/nervous.tres" id="1_q7kan"]
-[ext_resource type="Script" uid="uid://c4fvy8hjhwp4a" path="res://resources/suspect.gd" id="2_pf5ng"]
-[ext_resource type="Script" uid="uid://y7k1yy0f4i6k" path="res://resources/evidence.gd" id="3_xwpo2"]
+[ext_resource type="Script" path="res://resources/suspect.gd" id="2_pf5ng"]
+[ext_resource type="Script" path="res://resources/evidence.gd" id="3_xwpo2"]
 
 [sub_resource type="Resource" id="Resource_rbp44"]
 script = ExtResource("3_xwpo2")

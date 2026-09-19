@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MonologueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monologue_data.gd" id="1_t566x"]
+
+[resource]
+script = ExtResource("1_t566x")
+act = 3
+open_lines = Array[String](["Fourth one today has no file worth reading. Doesn't matter anymore what's in it."])
+close_lines = Array[String](["Cho confessed. I didn't need the file to be right. I needed her to stop saying no."])

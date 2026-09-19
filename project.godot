@@ -21,6 +21,8 @@ GameState="*uid://bsnr0uw1pue2x"
 SignalBus="*uid://pl2gtb8m2a8o"
 SuspectManager="*uid://c63yomerwprmu"
 InterrogationController="*uid://bn1u2mbbxqr4n"
+EndingEvaluator="*uid://7854saxju8uu"
+MonologueManager="*uid://cekau57uodwod"
 
 [display]
 
@@ -33,6 +35,7 @@ window/size/viewport_height=768
 
 [rendering]
 
+textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

@@ -30,6 +30,7 @@ var days_quota_missed: int = 0
 # path AND the roster-exhaustion path try to call it for the same day.
 var _quota_evaluated_today: bool = false
 
+var secret_ending_flag: bool = false
 
 # --- Public methods ---
 func spend_budget(action_name: String) -> bool:

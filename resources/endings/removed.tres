@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EndingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/ending_data.gd" id="1_0p3fe"]
+
+[resource]
+script = ExtResource("1_0p3fe")
+id = "removed"
+title = "Removed"
+body_lines = Array[String](["They didn't yell. They just took the badge back.", "Someone else has the room now."])
+priority = 20
+min_quota_missed_days = 3
