@@ -48,12 +48,19 @@ func speak(suspect: Suspect, category: String, fallback_lines: Array[String] = [
 
 # --- Private methods ---
 func _resolve_against(override_set: SuspectDialogueSet, default_set: SuspectDialogueSet, category: String, fallback_lines: Array[String]) -> Array[String]:
-	var override: Array[String] = override_set.get_lines(category) if override_set else []
+	var override: Array[String] = []
+	if override_set:
+		override = override_set.get_lines(category)
+
 	if override.size() == 1 and override[0] == SILENCE:
 		return []
 	if not override.is_empty():
 		return override
-	var default_lines: Array[String] = default_set.get_lines(category) if default_set else []
+
+	var default_lines: Array[String] = []
+	if default_set:
+		default_lines = default_set.get_lines(category)
+
 	if not default_lines.is_empty():
 		return default_lines
 	return fallback_lines

@@ -85,7 +85,11 @@ func _on_talk_pressed() -> void:
 				suspect, DialogueCategory.NATURE_REVEALED,
 				["This one seems... %s." % suspect.nature.display_name]
 			))
-		var talk_fallback: Array[String] = ["They let something slip."] if result.get("statement", null) != null else ["You get them talking."]
+		var talk_fallback: Array[String] = []
+		if result.get("statement", null) != null:
+			talk_fallback = ["They let something slip."]
+		else:
+			talk_fallback = ["You get them talking."]
 		lines.append_array(DialogueResolver.resolve(suspect, category, talk_fallback))
 	else:
 		lines.append_array(DialogueResolver.resolve(suspect, category, ["They stay quiet."]))

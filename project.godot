@@ -23,6 +23,7 @@ SuspectManager="*uid://c63yomerwprmu"
 InterrogationController="*uid://bn1u2mbbxqr4n"
 EndingEvaluator="*uid://7854saxju8uu"
 MonologueManager="*uid://cekau57uodwod"
+DialogueResolver="*uid://sbmpwdei03ej"
 
 [display]
 
