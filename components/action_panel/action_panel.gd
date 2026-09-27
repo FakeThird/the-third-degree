@@ -67,21 +67,31 @@ func _on_talk_pressed() -> void:
 	_clear_pending()
 	var result: Dictionary = InterrogationController._talk()
 	if not result.get("success", false) and result.get("reason", "") == "no_budget":
-		var lines: Array[String] = ["No budget left today."]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["No budget left today."])
 		return
 
+	var suspect := InterrogationController.suspect
+	# Suspect just confessed via a special case — let confession_reached's
+	# own dialogue own this moment instead of racing it.
+	if result.get("forced_confession", false):
+		return
+
+	var category: String = DialogueCategory.FIRST_TALK if result.get("is_first_talk", false) else DialogueCategory.CONSECUTIVE_TALK
 	var lines: Array[String] = []
+
 	if result["success"]:
 		if result.get("nature_revealed", false):
-			lines.append("This one seems... %s." % InterrogationController.suspect.nature.display_name)
-		if result.get("statement", null) != null:
-			lines.append("They let something slip.")
-		if lines.is_empty():
-			lines.append("You get them talking.")
+			lines.append_array(DialogueResolver.resolve(
+				suspect, DialogueCategory.NATURE_REVEALED,
+				["This one seems... %s." % suspect.nature.display_name]
+			))
+		var talk_fallback: Array[String] = ["They let something slip."] if result.get("statement", null) != null else ["You get them talking."]
+		lines.append_array(DialogueResolver.resolve(suspect, category, talk_fallback))
 	else:
-		lines.append("They stay quiet.")
-	SignalBus.dialogue_queued.emit(lines)
+		lines.append_array(DialogueResolver.resolve(suspect, category, ["They stay quiet."]))
+
+	if not lines.is_empty():
+		SignalBus.dialogue_queued.emit(lines)
 
 
 func _on_review_pressed() -> void:
@@ -89,8 +99,7 @@ func _on_review_pressed() -> void:
 		return
 	_clear_pending()
 	if InterrogationController.suspect.available_statements.is_empty():
-		var lines: Array[String] = ["Nothing to review yet — try Talk first."]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["Nothing to review yet — try Talk first."])
 		return
 	SignalBus.review_opened.emit(InterrogationController.suspect.available_statements)
 
@@ -131,26 +140,34 @@ func _on_threaten_pressed() -> void:
 	if _locked:
 		return
 	_clear_pending()
+	var suspect := InterrogationController.suspect
 	var result: Dictionary = InterrogationController.threaten()
 	if result.get("reason", "") == "no_budget":
-		var lines: Array[String] = ["No budget left today."]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["No budget left today."])
 		return
-	var lines: Array[String] = ["You lean in hard."]
-	SignalBus.dialogue_queued.emit(lines)
+
+	var lines: Array[String] = DialogueResolver.resolve(suspect, DialogueCategory.THREATENED, ["You lean in hard."])
+	if result.get("guard_maxed", false):
+		lines.append_array(DialogueResolver.resolve(suspect, DialogueCategory.GUARD_MAXED, []))
+	if not lines.is_empty():
+		SignalBus.dialogue_queued.emit(lines)
 
 
 func _on_coerce_pressed() -> void:
 	if _locked:
 		return
 	_clear_pending()
+	var suspect := InterrogationController.suspect
 	var result: Dictionary = InterrogationController.coerce()
 	if result.get("reason", "") == "no_budget":
-		var lines: Array[String] = ["No budget left today."]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["No budget left today."])
 		return
-	var lines: Array[String] = ["You ease off, offer them a way out."]
-	SignalBus.dialogue_queued.emit(lines)
+
+	var lines: Array[String] = DialogueResolver.resolve(suspect, DialogueCategory.COERCED, ["You ease off, offer them a way out."])
+	if result.get("rapport_maxed", false):
+		lines.append_array(DialogueResolver.resolve(suspect, DialogueCategory.RAPPORT_MAXED, []))
+	if not lines.is_empty():
+		SignalBus.dialogue_queued.emit(lines)
 
 
 func _on_interrogation_resolved(_signal_arg, _reason: String) -> void:
@@ -161,19 +178,19 @@ func _on_interrogation_resolved(_signal_arg, _reason: String) -> void:
 
 func _show_result(action_name: String, result: Dictionary) -> void:
 	if result.get("reason", "") == "no_budget":
-		var lines: Array[String] = ["No budget left today."]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["No budget left today."])
 		return
 	if result.get("reason", "") == "no_statement":
-		var lines: Array[String] = ["Nothing to work with yet."]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["Nothing to work with yet."])
+		return
+	# Suspect just confessed as a direct result of this action — let
+	# confession_reached's own dialogue own this moment instead of racing it.
+	if InterrogationController.suspect.resolve >= 100.0:
 		return
 	if result["success"]:
-		var lines: Array[String] = ["%s lands. Resolve rising." % action_name]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["%s lands. Resolve rising." % action_name])
 	else:
-		var lines: Array[String] = ["%s falls flat. They pull back." % action_name]
-		SignalBus.dialogue_queued.emit(lines)
+		SignalBus.dialogue_queued.emit(["%s falls flat. They pull back." % action_name])
 
 
 func _show_review_subbuttons() -> void:

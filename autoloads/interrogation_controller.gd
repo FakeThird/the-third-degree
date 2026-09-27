@@ -21,11 +21,15 @@ func _talk() -> Dictionary:
 	if not GameState.spend_budget("talk"):
 		return {"success": false, "reason": "no_budget"}
 
+	var is_first_talk: bool = suspect.talks_used == 0
 	var chance: float = max(0.15, 0.70 - (suspect.talks_used * 0.20))
 	suspect.talks_used += 1
 	var hit := randf() < chance
 
-	var result := {"success": hit, "nature_revealed": false, "statement": null}
+	var result := {
+		"success": hit, "nature_revealed": false, "statement": null,
+		"is_first_talk": is_first_talk, "forced_confession": false,
+	}
 
 	if hit:
 		if not suspect.nature_revealed and suspect.nature:
@@ -37,6 +41,12 @@ func _talk() -> Dictionary:
 			suspect.available_statements.append(ev)
 			result["statement"] = ev
 			SignalBus.statement_revealed.emit(ev)
+
+		if suspect.special_case and suspect.special_case.on_talk_success(suspect):
+			suspect.resolve = 100.0
+			SignalBus.resolve_changed.emit(suspect.resolve)
+			result["forced_confession"] = true
+			_check_confession(false)  # a designed narrative beat, not pressure-extracted
 
 	SignalBus.action_performed.emit("talk", hit)
 	return result
@@ -102,12 +112,17 @@ func threaten() -> Dictionary:
 	var near_extreme: bool = suspect.current_guard <= 15.0
 	var bonus_statement: Evidence = _maybe_bonus_statement(near_extreme)
 	var bonus_resolve: bool = _maybe_bonus_resolve(near_extreme)
+	var extremes: Dictionary = _check_guard_extremes()
 
 	if suspect.current_guard <= 0.0:
 		SignalBus.suspect_ejected.emit("shutdown")
 
 	SignalBus.action_performed.emit("threaten", true)
-	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus_statement, "bonus_resolve": bonus_resolve}
+	return {
+		"success": true, "guard": suspect.current_guard,
+		"bonus_statement": bonus_statement, "bonus_resolve": bonus_resolve,
+		"guard_maxed": extremes["guard_maxed"], "rapport_maxed": extremes["rapport_maxed"],
+	}
 
 
 func coerce() -> Dictionary:
@@ -121,9 +136,14 @@ func coerce() -> Dictionary:
 	var near_extreme: bool = suspect.current_guard >= 85.0
 	var bonus_statement: Evidence = _maybe_bonus_statement(near_extreme)
 	var bonus_resolve: bool = _maybe_bonus_resolve(near_extreme)
+	var extremes: Dictionary = _check_guard_extremes()
 
 	SignalBus.action_performed.emit("coerce", true)
-	return {"success": true, "guard": suspect.current_guard, "bonus_statement": bonus_statement, "bonus_resolve": bonus_resolve}
+	return {
+		"success": true, "guard": suspect.current_guard,
+		"bonus_statement": bonus_statement, "bonus_resolve": bonus_resolve,
+		"guard_maxed": extremes["guard_maxed"], "rapport_maxed": extremes["rapport_maxed"],
+	}
 
 
 func preview_success_chance(is_question: bool, statement: Evidence) -> float:
@@ -158,8 +178,22 @@ func _push_guard_to_extreme() -> void:
 	else:
 		suspect.current_guard = clamp(suspect.current_guard - magnitude, 0.0, 100.0)
 	SignalBus.guard_changed.emit(suspect.current_guard)
+	_check_guard_extremes()
 	if suspect.current_guard <= 0.0:
 		SignalBus.suspect_ejected.emit("shutdown")
+
+
+## Fires guard_maxed/rapport_maxed at most once per suspect (per
+## start_interrogation()), regardless of which action pushed Guard there.
+func _check_guard_extremes() -> Dictionary:
+	var result := {"guard_maxed": false, "rapport_maxed": false}
+	if suspect.current_guard <= 0.0 and not suspect.guard_maxed_triggered:
+		suspect.guard_maxed_triggered = true
+		result["guard_maxed"] = true
+	elif suspect.current_guard >= 100.0 and not suspect.rapport_maxed_triggered:
+		suspect.rapport_maxed_triggered = true
+		result["rapport_maxed"] = true
+	return result
 
 
 func _maybe_bonus_statement(near_extreme: bool) -> Evidence:
@@ -181,6 +215,11 @@ func _maybe_bonus_resolve(near_extreme: bool) -> bool:
 
 
 func _success_chance(is_question: bool, statement: Evidence) -> float:
+	if suspect.special_case:
+		var overridden: float = suspect.special_case.override_success_chance(suspect, is_question)
+		if overridden >= 0.0:
+			return overridden
+
 	var sweet_spot_bonus: float = 30.0 - abs(suspect.current_guard - 50.0) * 0.6
 	var nature_mod: float = 0.0
 	if suspect.nature_revealed and suspect.nature:
