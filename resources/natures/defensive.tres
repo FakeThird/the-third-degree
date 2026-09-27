@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="NatureData" format=3 uid="uid://yktwmjk1ha8a"]
 
-[ext_resource type="Script" uid="uid://yoyech11q0o7" path="res://resources/nature_data.gd" id="1_88uqe"]
+[ext_resource type="Script" uid="uid://yoyech11q0o7" path="res://scripts/nature_data.gd" id="1_88uqe"]
 
 [resource]
 script = ExtResource("1_88uqe")

@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="Suspect" format=3]
 
-[ext_resource type="Resource" path="res://resources/natures/confident.tres" id="1_qytgb"]
-[ext_resource type="Script" path="res://resources/suspect.gd" id="2_in4k8"]
-[ext_resource type="Script" path="res://resources/evidence.gd" id="3_c5cx3"]
+[ext_resource type="Resource" uid="uid://c56d2qqfid0pl" path="res://resources/natures/confident.tres" id="1_qytgb"]
+[ext_resource type="Script" uid="uid://c4fvy8hjhwp4a" path="res://scripts/suspect.gd" id="2_in4k8"]
+[ext_resource type="Script" uid="uid://y7k1yy0f4i6k" path="res://scripts/evidence.gd" id="3_c5cx3"]
 
 [sub_resource type="Resource" id="Resource_fl0h1"]
 script = ExtResource("3_c5cx3")
