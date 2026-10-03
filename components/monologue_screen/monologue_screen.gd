@@ -7,7 +7,7 @@ enum State { HIDDEN, FILLING, COMPLETE }
 
 # --- Exported config ---
 @export var chars_per_second: float = 35.0
-@export var bg_color: Color = Color(0, 0, 0, 1)
+@export var bg_color: Color = PaletteConstants.DARKNESS_COLOR
 
 
 # --- Onready references ---
