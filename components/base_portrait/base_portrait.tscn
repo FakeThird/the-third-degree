@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://bwyr7qalrx872"]
+
+[ext_resource type="Script" uid="uid://oy4tx1nem8il" path="res://components/base_portrait/base_portrait_controller.gd" id="1_gcw0w"]
+[ext_resource type="Texture2D" uid="uid://bq1huqiyvojvu" path="res://assets/assets/Normal.jpg" id="2_puxjd"]
+[ext_resource type="Texture2D" uid="uid://nle27d575te8" path="res://assets/assets/Ejected.jpg" id="3_1frcs"]
+[ext_resource type="Texture2D" uid="uid://ypoi6t6goq7u" path="res://assets/assets/Nervous.jpg" id="4_ub7gt"]
+[ext_resource type="Texture2D" uid="uid://bhtuaf4jurb5y" path="res://assets/assets/Cautious.jpg" id="5_ijt0w"]
+[ext_resource type="Texture2D" uid="uid://dduwdl17l5o04" path="res://assets/assets/Stoic.jpg" id="6_qdjvd"]
+[ext_resource type="Texture2D" uid="uid://ck5v2bpmqcc6l" path="res://assets/assets/Aggressive.jpg" id="7_vvpqn"]
+[ext_resource type="Texture2D" uid="uid://bt02kmd03yku3" path="res://assets/assets/Regretful.jpg" id="8_u153m"]
+[ext_resource type="Texture2D" uid="uid://btcdrv6bshk2a" path="res://assets/assets/Crazy.jpg" id="9_otrgn"]
+[ext_resource type="Texture2D" uid="uid://cbeowsabvhley" path="res://assets/assets/Patient.jpg" id="10_5rjm7"]
+
+[node name="BasePortrait" type="TextureRect" unique_id=885668045]
+script = ExtResource("1_gcw0w")
+base_texture = ExtResource("2_puxjd")
+ejected_texture = ExtResource("3_1frcs")
+nervous_texture = ExtResource("4_ub7gt")
+cautious_texture = ExtResource("5_ijt0w")
+stoic_texture = ExtResource("6_qdjvd")
+aggressive_texture = ExtResource("7_vvpqn")
+regretful_texture = ExtResource("8_u153m")
+crazy_texture = ExtResource("9_otrgn")
+patient_texture = ExtResource("10_5rjm7")
