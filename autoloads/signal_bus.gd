@@ -29,3 +29,8 @@ signal monologue_requested(lines: Array[String])
 signal monologue_opened
 signal monologue_closed
 signal monologue_finished
+
+signal suspect_started(suspect: Suspect)
+signal blackout_requested
+signal blackout_finished
+signal day5_corruption_triggered

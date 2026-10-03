@@ -1,7 +1,6 @@
 class_name ActionPanel
 extends HBoxContainer
 
-# --- Onready references ---
 @onready var talk_button: Button = $TalkButton
 @onready var review_button: Button = $ReviewButton
 @onready var question_button: Button = $QuestionButton
@@ -9,13 +8,11 @@ extends HBoxContainer
 @onready var threaten_button: Button = $ThreatenButton
 @onready var coerce_button: Button = $CoerceButton
 
-
-# --- Private state ---
 var _pending_statement: Evidence = null
 var _locked: bool = false
+var _corrupted: bool = false
 
 
-# --- Virtual methods ---
 func _ready() -> void:
 	talk_button.pressed.connect(_on_talk_pressed)
 	review_button.pressed.connect(_on_review_pressed)
@@ -31,18 +28,32 @@ func _ready() -> void:
 	SignalBus.dialogue_box_closed.connect(_on_dialogue_closed)
 	SignalBus.profile_opened.connect(_on_profile_opened)
 	SignalBus.profile_closed.connect(_on_profile_closed)
+	SignalBus.day5_corruption_triggered.connect(_on_day5_corruption_triggered)
 
 	_hide_review_subbuttons()
 
 
-# --- Public methods ---
 func unlock() -> void:
 	_locked = false
 	_clear_pending()
 	_set_action_buttons_enabled(true)
 
 
-# --- Private methods ---
+func _on_day5_corruption_triggered() -> void:
+	_corrupted = true
+	talk_button.text = "Send"
+	review_button.text = "Him"
+	threaten_button.text = "To"
+	coerce_button.text = "Die"
+
+
+func _force_confession() -> void:
+	var suspect := InterrogationController.suspect
+	suspect.resolve = 100.0
+	SignalBus.resolve_changed.emit(100.0)
+	GameState.register_confession(true)
+
+
 func _on_dialogue_opened() -> void:
 	_set_action_buttons_enabled(false)
 
@@ -54,6 +65,9 @@ func _on_dialogue_closed() -> void:
 
 func _on_profile_opened() -> void:
 	_set_action_buttons_enabled(false)
+	if GameState.current_day == 5 and not GameState.day5_marquee_triggered:
+		GameState.day5_marquee_triggered = true
+		SignalBus.day5_corruption_triggered.emit()
 
 
 func _on_profile_closed() -> void:
@@ -64,6 +78,9 @@ func _on_profile_closed() -> void:
 func _on_talk_pressed() -> void:
 	if _locked:
 		return
+	if _corrupted:
+		_force_confession()
+		return
 	_clear_pending()
 	var result: Dictionary = InterrogationController._talk()
 	if not result.get("success", false) and result.get("reason", "") == "no_budget":
@@ -71,8 +88,6 @@ func _on_talk_pressed() -> void:
 		return
 
 	var suspect := InterrogationController.suspect
-	# Suspect just confessed via a special case — let confession_reached's
-	# own dialogue own this moment instead of racing it.
 	if result.get("forced_confession", false):
 		return
 
@@ -101,11 +116,15 @@ func _on_talk_pressed() -> void:
 func _on_review_pressed() -> void:
 	if _locked:
 		return
+	if _corrupted:
+		_force_confession()
+		return
 	_clear_pending()
-	if InterrogationController.suspect.available_statements.is_empty():
+	var suspect := InterrogationController.suspect
+	if suspect.available_statements.is_empty() and GameState.current_day < 4:
 		SignalBus.dialogue_queued.emit(["Nothing to review yet — try Talk first."])
 		return
-	SignalBus.review_opened.emit(InterrogationController.suspect.available_statements)
+	SignalBus.review_opened.emit(suspect.available_statements)
 
 
 func _on_statement_selected(statement: Evidence) -> void:
@@ -143,6 +162,9 @@ func _on_lie_pressed() -> void:
 func _on_threaten_pressed() -> void:
 	if _locked:
 		return
+	if _corrupted:
+		_force_confession()
+		return
 	_clear_pending()
 	var suspect := InterrogationController.suspect
 	var result: Dictionary = InterrogationController.threaten()
@@ -159,6 +181,9 @@ func _on_threaten_pressed() -> void:
 
 func _on_coerce_pressed() -> void:
 	if _locked:
+		return
+	if _corrupted:
+		_force_confession()
 		return
 	_clear_pending()
 	var suspect := InterrogationController.suspect
@@ -187,8 +212,6 @@ func _show_result(action_name: String, result: Dictionary) -> void:
 	if result.get("reason", "") == "no_statement":
 		SignalBus.dialogue_queued.emit(["Nothing to work with yet."])
 		return
-	# Suspect just confessed as a direct result of this action — let
-	# confession_reached's own dialogue own this moment instead of racing it.
 	if InterrogationController.suspect.resolve >= 100.0:
 		return
 	if result["success"]:

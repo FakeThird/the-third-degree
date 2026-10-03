@@ -15,6 +15,7 @@ func start_suspect(new_suspect: Suspect) -> void:
 	suspect = new_suspect
 	SignalBus.guard_changed.emit(suspect.current_guard)
 	SignalBus.resolve_changed.emit(suspect.resolve)
+	SignalBus.suspect_started.emit(suspect)
 
 
 func _talk() -> Dictionary:
@@ -22,7 +23,8 @@ func _talk() -> Dictionary:
 		return {"success": false, "reason": "no_budget"}
 
 	var is_first_talk: bool = suspect.talks_used == 0
-	var chance: float = max(0.15, 0.70 - (suspect.talks_used * 0.20))
+	var talk_mult: float = suspect.nature.talk_yield_multiplier if suspect.nature else 1.0
+	var chance: float = max(0.15, (0.70 - (suspect.talks_used * 0.20)) * talk_mult)
 	suspect.talks_used += 1
 	var hit := randf() < chance
 
@@ -46,34 +48,42 @@ func _talk() -> Dictionary:
 			suspect.resolve = 100.0
 			SignalBus.resolve_changed.emit(suspect.resolve)
 			result["forced_confession"] = true
-			_check_confession(false)  # a designed narrative beat, not pressure-extracted
+			_check_confession(false)
 
 	SignalBus.action_performed.emit("talk", hit)
 	return result
 
 
+## statement.evidence_tag == "no_evidence" is a synthetic, always-available
+## statement (see StatementPicker) — not drawn from the pool, not erased.
 func question(statement: Evidence) -> Dictionary:
-	if not statement in suspect.available_statements:
+	var is_no_evidence: bool = statement.evidence_tag == "no_evidence"
+
+	if not is_no_evidence and not statement in suspect.available_statements:
 		return {"success": false, "reason": "no_statement"}
 	if not GameState.spend_budget("question"):
 		return {"success": false, "reason": "no_budget"}
 
-	suspect.available_statements.erase(statement)
+	if not is_no_evidence:
+		suspect.available_statements.erase(statement)
 
 	if statement.is_matched:
 		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_matched)
 		SignalBus.resolve_changed.emit(suspect.resolve)
+		suspect.consecutive_fails = 0
 		_check_confession(false)
 		SignalBus.action_performed.emit("question", true)
 		return {"success": true, "chance": 100.0, "matched": true}
 
-	var chance := _success_chance(false, statement)
+	var chance := _success_chance(true, statement)
 	var hit := randf() * 100.0 < chance
 	if hit:
 		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_per_success)
 		SignalBus.resolve_changed.emit(suspect.resolve)
-		_check_confession(true)
+		suspect.consecutive_fails = 0
+		_check_confession(not is_no_evidence == false)  # no_evidence confessions always count coerced
 	else:
+		suspect.consecutive_fails += 1
 		_push_guard_to_extreme()
 
 	SignalBus.action_performed.emit("question", hit)
@@ -93,8 +103,10 @@ func lie(statement: Evidence) -> Dictionary:
 	if hit:
 		suspect.resolve = min(100.0, suspect.resolve + resolve_gain_per_success)
 		SignalBus.resolve_changed.emit(suspect.resolve)
+		suspect.consecutive_fails = 0
 		_check_confession(true)
 	else:
+		suspect.consecutive_fails += 1
 		_push_guard_to_extreme()
 
 	SignalBus.action_performed.emit("lie", hit)
@@ -106,7 +118,8 @@ func threaten() -> Dictionary:
 		return {"success": false, "reason": "no_budget"}
 
 	var nature_mod: float = suspect.nature.threaten_guard_modifier if (suspect.nature_revealed and suspect.nature) else 0.0
-	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, false), 0.0, 100.0)
+	var mult: float = suspect.nature.guard_shift_multiplier if (suspect.nature_revealed and suspect.nature) else 1.0
+	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, mult, false), 0.0, 100.0)
 	SignalBus.guard_changed.emit(suspect.current_guard)
 
 	var near_extreme: bool = suspect.current_guard <= 15.0
@@ -130,7 +143,8 @@ func coerce() -> Dictionary:
 		return {"success": false, "reason": "no_budget"}
 
 	var nature_mod: float = suspect.nature.coerce_guard_modifier if (suspect.nature_revealed and suspect.nature) else 0.0
-	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, true), 0.0, 100.0)
+	var mult: float = suspect.nature.guard_shift_multiplier if (suspect.nature_revealed and suspect.nature) else 1.0
+	suspect.current_guard = clamp(suspect.current_guard + _guard_shift(nature_mod, mult, true), 0.0, 100.0)
 	SignalBus.guard_changed.emit(suspect.current_guard)
 
 	var near_extreme: bool = suspect.current_guard >= 85.0
@@ -166,13 +180,15 @@ func flavor_text_for_chance(chance: float) -> String:
 
 
 # --- Private methods ---
-func _guard_shift(nature_mod: float, positive: bool) -> float:
-	var magnitude: float = randf_range(15.0, 25.0) + nature_mod
+func _guard_shift(nature_mod: float, mult: float, positive: bool) -> float:
+	var magnitude: float = (randf_range(15.0, 25.0) + nature_mod) * mult
 	return magnitude if positive else -magnitude
 
 
 func _push_guard_to_extreme() -> void:
 	var magnitude: float = randf_range(15.0, 25.0)
+	if suspect.nature_revealed and suspect.nature:
+		magnitude *= suspect.nature.extreme_push_multiplier
 	if suspect.current_guard >= 50.0:
 		suspect.current_guard = clamp(suspect.current_guard + magnitude, 0.0, 100.0)
 	else:
@@ -183,8 +199,6 @@ func _push_guard_to_extreme() -> void:
 		SignalBus.suspect_ejected.emit("shutdown")
 
 
-## Fires guard_maxed/rapport_maxed at most once per suspect (per
-## start_interrogation()), regardless of which action pushed Guard there.
 func _check_guard_extremes() -> Dictionary:
 	var result := {"guard_maxed": false, "rapport_maxed": false}
 	if suspect.current_guard <= 0.0 and not suspect.guard_maxed_triggered:
@@ -222,10 +236,19 @@ func _success_chance(is_question: bool, statement: Evidence) -> float:
 
 	var sweet_spot_bonus: float = 30.0 - abs(suspect.current_guard - 50.0) * 0.6
 	var nature_mod: float = 0.0
+	var rapport_bonus: float = 0.0
+
 	if suspect.nature_revealed and suspect.nature:
-		nature_mod = suspect.nature.question_modifier if is_question else suspect.nature.lie_modifier
+		var n := suspect.nature
+		if n.chaos_range > 0.0:
+			nature_mod = randf_range(0.0, n.chaos_range)
+		else:
+			nature_mod = n.question_modifier if is_question else n.lie_modifier
+			nature_mod -= n.fail_streak_penalty * suspect.consecutive_fails
+		rapport_bonus = n.rapport_bonus_scale * (suspect.current_guard / 100.0) * 30.0
+
 	var evidence_bonus: float = (25.0 if statement.is_matched else 0.0) if is_question else 0.0
-	return clamp(20.0 + sweet_spot_bonus + nature_mod + evidence_bonus, 5.0, 95.0)
+	return clamp(20.0 + sweet_spot_bonus + nature_mod + rapport_bonus + evidence_bonus, 5.0, 95.0)
 
 
 func _check_confession(was_coerced: bool) -> void:
