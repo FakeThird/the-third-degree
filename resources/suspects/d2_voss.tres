@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/crazy.tres" id="1_at336"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_la85j"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_n224o"]
+
+[sub_resource type="Resource" id="Resource_xngdf"]
+script = ExtResource("3_n224o")
+statement_text = "Arresting officer's report cites visible intoxication."
+evidence_tag = "disorderly"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_ungjo"]
+script = ExtResource("3_n224o")
+statement_text = "Says she was having a bad night, nothing more."
+evidence_tag = "disorderly_alibi"
+
+[resource]
+script = ExtResource("2_la85j")
+suspect_name = "Margaret Voss"
+crime_description = "Public intoxication, resisting arrest."
+crime_tag = "disorderly"
+base_guard = 40.0
+nature = ExtResource("1_at336")
+statement_pool = Array[ExtResource("3_n224o")]([SubResource("Resource_xngdf"), SubResource("Resource_ungjo")])

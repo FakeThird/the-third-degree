@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/aggressive.tres" id="1_337s4"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_eobl0"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_c5h35"]
+
+[sub_resource type="Resource" id="Resource_kldq8"]
+script = ExtResource("3_c5h35")
+statement_text = "Voicemail recording is his voice, confirmed by two witnesses."
+evidence_tag = "extortion"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_2x43p"]
+script = ExtResource("3_c5h35")
+statement_text = "Claims it was a joke between friends."
+evidence_tag = "extortion_alibi"
+
+[sub_resource type="Resource" id="Resource_03vci"]
+script = ExtResource("3_c5h35")
+statement_text = "Shop owner's ledger shows the exact payment demanded."
+evidence_tag = "extortion"
+is_matched = true
+
+[resource]
+script = ExtResource("2_eobl0")
+suspect_name = "Big Lou Marchetti"
+crime_description = "Extortion — threatened a shop owner on recorded voicemail."
+crime_tag = "extortion"
+base_guard = 65.0
+nature = ExtResource("1_337s4")
+statement_pool = Array[ExtResource("3_c5h35")]([SubResource("Resource_kldq8"), SubResource("Resource_2x43p"), SubResource("Resource_03vci")])

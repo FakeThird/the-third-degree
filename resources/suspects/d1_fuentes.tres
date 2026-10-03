@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/regretful.tres" id="1_6j8xp"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_y2k3w"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_waihm"]
+
+[sub_resource type="Resource" id="Resource_maw2l"]
+script = ExtResource("3_waihm")
+statement_text = "Bank statements show her home address for every delivery."
+evidence_tag = "fraud"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_6w55e"]
+script = ExtResource("3_waihm")
+statement_text = "Says she didn't know it was wrong."
+evidence_tag = "fraud_alibi"
+
+[sub_resource type="Resource" id="Resource_to738"]
+script = ExtResource("3_waihm")
+statement_text = "Store clerk identifies her from the photo ID on file."
+evidence_tag = "fraud"
+is_matched = true
+
+[resource]
+script = ExtResource("2_y2k3w")
+suspect_name = "Rosa Fuentes"
+crime_description = "Fraud — used a dead relative's credit card for six months."
+crime_tag = "fraud"
+nature = ExtResource("1_6j8xp")
+statement_pool = Array[ExtResource("3_waihm")]([SubResource("Resource_maw2l"), SubResource("Resource_6w55e"), SubResource("Resource_to738")])

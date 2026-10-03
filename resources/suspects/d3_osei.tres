@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/cautious.tres" id="1_c5a30"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_odc81"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_722rt"]
+
+[sub_resource type="Resource" id="Resource_ikfdk"]
+script = ExtResource("3_722rt")
+statement_text = "Signature expert is unsure if it's a match."
+evidence_tag = "fraud_alibi"
+
+[sub_resource type="Resource" id="Resource_bw5ai"]
+script = ExtResource("3_722rt")
+statement_text = "She says she never saw the document before today."
+evidence_tag = "fraud_alibi"
+
+[sub_resource type="Resource" id="Resource_3muue"]
+script = ExtResource("3_722rt")
+statement_text = "Bank processed the loan without a photo ID on file."
+evidence_tag = "fraud_alibi"
+
+[resource]
+script = ExtResource("2_odc81")
+suspect_name = "Nadia Osei"
+crime_description = "Fraud — disputed signature on a loan document."
+crime_tag = "fraud"
+nature = ExtResource("1_c5a30")
+statement_pool = Array[ExtResource("3_722rt")]([SubResource("Resource_ikfdk"), SubResource("Resource_bw5ai"), SubResource("Resource_3muue")])

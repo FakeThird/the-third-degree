@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/nervous.tres" id="1_i4mvl"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_p3xwb"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_5wu3m"]
+
+[resource]
+script = ExtResource("2_p3xwb")
+suspect_name = "Edgar Voss"
+crime_description = "Vagrancy — stopped for 'looking out of place' in the district after dark. No complaint filed by anyone. No witness. Just the stop itself."
+crime_tag = "vagrancy"
+nature = ExtResource("1_i4mvl")

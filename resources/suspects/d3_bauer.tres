@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/nervous.tres" id="1_k87k7"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_i7avo"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_ab8hp"]
+
+[sub_resource type="Resource" id="Resource_l1in0"]
+script = ExtResource("3_ab8hp")
+statement_text = "Owner thinks the dent pattern matches a keyed scratch."
+evidence_tag = "vandalism_alibi"
+
+[sub_resource type="Resource" id="Resource_ixug2"]
+script = ExtResource("3_ab8hp")
+statement_text = "No camera footage of the actual act."
+evidence_tag = "vandalism_alibi"
+
+[sub_resource type="Resource" id="Resource_cjvat"]
+script = ExtResource("3_ab8hp")
+statement_text = "She was seen nearby around the right time."
+evidence_tag = "vandalism_alibi"
+
+[resource]
+script = ExtResource("2_i7avo")
+suspect_name = "Ingrid Bauer"
+crime_description = "Vandalism — damage to a parked vehicle."
+crime_tag = "vandalism"
+base_guard = 45.0
+nature = ExtResource("1_k87k7")
+statement_pool = Array[ExtResource("3_ab8hp")]([SubResource("Resource_l1in0"), SubResource("Resource_ixug2"), SubResource("Resource_cjvat")])

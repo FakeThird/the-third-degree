@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="Evidence" format=3]
-
-[ext_resource type="Script" uid="uid://y7k1yy0f4i6k" path="res://scripts/evidence.gd" id="1_65t2k"]
-
-[resource]
-script = ExtResource("1_65t2k")
-statement_text = "Property owner's doorbell camera has her on the porch at 2am."
-evidence_tag = "trespass"
-is_matched = true

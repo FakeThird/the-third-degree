@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MonologueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monologue_data.gd" id="1_b34cq"]
+
+[resource]
+script = ExtResource("1_b34cq")
+day_number = 1
+open_lines = Array[String](["Five files today. All of them deserve to be here. That's the job — make sure they say so."])
+close_lines = Array[String](["Every one of them confessed. The evidence did the work. I just asked the right questions."])

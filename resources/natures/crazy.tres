@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/nature_data.gd" id="1_r836n"]
+
+[resource]
+script = ExtResource("1_r836n")
+nature_name = "Crazy"
+display_name = "Crazy"
+description = "No telling what lands and what doesn't."
+chaos_range = 30.0

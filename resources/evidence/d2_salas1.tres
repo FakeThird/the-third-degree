@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_3s7wa"]
+
+[resource]
+script = ExtResource("1_3s7wa")
+statement_text = "Security tag found cut off in his jacket pocket."
+evidence_tag = "theft"
+is_matched = true

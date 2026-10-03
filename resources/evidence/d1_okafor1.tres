@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_yod8n"]
+
+[resource]
+script = ExtResource("1_yod8n")
+statement_text = "Fire inspector found accelerant matching her garage stock."
+evidence_tag = "arson"
+is_matched = true

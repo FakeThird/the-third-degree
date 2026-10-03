@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/nature_data.gd" id="1_byxul"]
+
+[resource]
+script = ExtResource("1_byxul")
+nature_name = "Patient"
+display_name = "Patient"
+description = "Gives up nothing easily."
+question_modifier = -10.0
+lie_modifier = -15.0
+talk_yield_multiplier = 0.4

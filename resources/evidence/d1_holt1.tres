@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_kaomm"]
+
+[resource]
+script = ExtResource("1_kaomm")
+statement_text = "Pawn shop ledger has his signature and ID."
+evidence_tag = "burglary"
+is_matched = true

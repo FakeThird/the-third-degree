@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="NatureData" format=3 uid="uid://blo7r21e2tvtb"]
+[gd_resource type="Resource" script_class="NatureData" format=3]
 
-[ext_resource type="Script" uid="uid://yoyech11q0o7" path="res://scripts/nature_data.gd" id="1_lg4l1"]
+[ext_resource type="Script" path="res://scripts/nature_data.gd" id="1_lg4l1"]
 
 [resource]
 script = ExtResource("1_lg4l1")
 nature_name = "Nervous"
-description = "Cracks easy once trust is faked; folds fast under direct pressure."
 display_name = "Nervous"
-question_modifier = 5.0
-lie_modifier = 20.0
+description = "Weak to pressure and lies."
+lie_modifier = 25.0
+guard_shift_multiplier = 1.4

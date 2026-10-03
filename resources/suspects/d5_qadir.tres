@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/cautious.tres" id="1_rfsyh"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_q2x3u"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_uktia"]
+
+[resource]
+script = ExtResource("2_q2x3u")
+suspect_name = "Imran Qadir"
+crime_description = "Charge sheet missing. Clerk said it would be sent later. It never is, anymore."
+crime_tag = "none"
+nature = ExtResource("1_rfsyh")

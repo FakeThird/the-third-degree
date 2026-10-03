@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/aggressive.tres" id="1_g07f3"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_xngs3"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_scu0t"]
+
+[sub_resource type="Resource" id="Resource_lf6nu"]
+script = ExtResource("3_scu0t")
+statement_text = "Bar staff confirm she started shouting first."
+evidence_tag = "disorderly"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_sva14"]
+script = ExtResource("3_scu0t")
+statement_text = "Says the other party provoked her first."
+evidence_tag = "disorderly_alibi"
+
+[resource]
+script = ExtResource("2_xngs3")
+suspect_name = "Olivia Reyes"
+crime_description = "Disturbing the peace — loud altercation outside a bar."
+crime_tag = "disorderly"
+base_guard = 45.0
+nature = ExtResource("1_g07f3")
+statement_pool = Array[ExtResource("3_scu0t")]([SubResource("Resource_lf6nu"), SubResource("Resource_sva14")])

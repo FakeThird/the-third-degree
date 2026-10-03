@@ -1,8 +1,0 @@
-[gd_resource type="Resource" script_class="MonologueData" format=3]
-
-[ext_resource type="Script" path="res://scripts/monologue_data.gd" id="1_j87oj"]
-
-[resource]
-script = ExtResource("1_j87oj")
-open_lines = Array[String](["Three files today. Two look straightforward."])
-close_lines = Array[String](["Confessed by 2pm. Evidence held up. That's the job."])

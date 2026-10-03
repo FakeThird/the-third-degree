@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/stoic.tres" id="1_k6g06"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_0frwx"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_p22lj"]
+
+[sub_resource type="Resource" id="Resource_e30xb"]
+script = ExtResource("3_p22lj")
+statement_text = "One witness thinks he saw Dreyer swing first."
+evidence_tag = "assault_alibi"
+
+[sub_resource type="Resource" id="Resource_qnbhu"]
+script = ExtResource("3_p22lj")
+statement_text = "Victim's story has changed twice already."
+evidence_tag = "assault_alibi"
+
+[sub_resource type="Resource" id="Resource_kw4oo"]
+script = ExtResource("3_p22lj")
+statement_text = "Bruising pattern is consistent with mutual contact."
+evidence_tag = "assault_alibi"
+
+[resource]
+script = ExtResource("2_0frwx")
+suspect_name = "Felix Dreyer"
+crime_description = "Assault — bar altercation, injuries reported."
+crime_tag = "assault"
+base_guard = 55.0
+nature = ExtResource("1_k6g06")
+statement_pool = Array[ExtResource("3_p22lj")]([SubResource("Resource_e30xb"), SubResource("Resource_qnbhu"), SubResource("Resource_kw4oo")])

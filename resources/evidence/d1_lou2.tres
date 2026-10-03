@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_r2o5n"]
+
+[resource]
+script = ExtResource("1_r2o5n")
+statement_text = "Claims it was a joke between friends."
+evidence_tag = "extortion_alibi"

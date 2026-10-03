@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_xdded"]
+
+[resource]
+script = ExtResource("1_xdded")
+statement_text = "Paint can found in her bag matches the brand used."
+evidence_tag = "vandalism"
+is_matched = true

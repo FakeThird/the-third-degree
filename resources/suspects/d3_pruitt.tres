@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/regretful.tres" id="1_0qwtr"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_o3nff"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_dbu1s"]
+[ext_resource type="Resource" path="res://resources/special_cases/instant_confession.tres" id="3_o3nff"]
+
+[sub_resource type="Resource" id="Resource_wj8op"]
+script = ExtResource("3_dbu1s")
+statement_text = "Neighbor isn't fully sure which house he saw him near."
+evidence_tag = "burglary_alibi"
+
+[resource]
+script = ExtResource("2_o3nff")
+suspect_name = "Walter Pruitt"
+crime_description = "Burglary — reported by a neighbor, no items recovered."
+crime_tag = "burglary"
+nature = ExtResource("1_0qwtr")
+statement_pool = Array[ExtResource("3_dbu1s")]([SubResource("Resource_wj8op")])
+special_case = ExtResource("3_o3nff")

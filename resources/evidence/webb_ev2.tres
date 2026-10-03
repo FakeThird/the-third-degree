@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="Evidence" format=3]
-
-[ext_resource type="Script" uid="uid://y7k1yy0f4i6k" path="res://scripts/evidence.gd" id="1_xioj7"]
-
-[resource]
-script = ExtResource("1_xioj7")
-statement_text = "Store camera log matches his card timestamp."
-evidence_tag = "theft"
-is_matched = true

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/nature_data.gd" id="1_lo7yq"]
+
+[resource]
+script = ExtResource("1_lo7yq")
+nature_name = "Regretful"
+display_name = "Regretful"
+description = "Wants to be asked the right question."
+question_modifier = 25.0
+lie_modifier = 5.0

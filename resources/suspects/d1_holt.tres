@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/nervous.tres" id="1_tnf34"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_81wd1"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_x1j5h"]
+
+[sub_resource type="Resource" id="Resource_n8s3q"]
+script = ExtResource("3_x1j5h")
+statement_text = "Pawn shop ledger has his signature and ID."
+evidence_tag = "burglary"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_lphyq"]
+script = ExtResource("3_x1j5h")
+statement_text = "Claims he found the items in an alley."
+evidence_tag = "burglary_alibi"
+
+[sub_resource type="Resource" id="Resource_5i12s"]
+script = ExtResource("3_x1j5h")
+statement_text = "Victim's security camera caught his face clearly."
+evidence_tag = "burglary"
+is_matched = true
+
+[resource]
+script = ExtResource("2_81wd1")
+suspect_name = "Derek Holt"
+crime_description = "Burglary — pawned stolen goods under his own name."
+crime_tag = "burglary"
+base_guard = 55.0
+nature = ExtResource("1_tnf34")
+statement_pool = Array[ExtResource("3_x1j5h")]([SubResource("Resource_n8s3q"), SubResource("Resource_lphyq"), SubResource("Resource_5i12s")])

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_s0f7c"]
+
+[resource]
+script = ExtResource("1_s0f7c")
+statement_text = "Register count was off by a small, inconclusive amount."
+evidence_tag = "theft_alibi"

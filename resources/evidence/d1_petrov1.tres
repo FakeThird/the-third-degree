@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_cplsx"]
+
+[resource]
+script = ExtResource("1_cplsx")
+statement_text = "Scrapyard records show him selling the exact gauge wire."
+evidence_tag = "theft"
+is_matched = true

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_hq74y"]
+
+[resource]
+script = ExtResource("1_hq74y")
+statement_text = "Owner thinks the dent pattern matches a keyed scratch."
+evidence_tag = "vandalism_alibi"

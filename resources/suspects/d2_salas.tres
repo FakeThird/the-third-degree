@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/patient.tres" id="1_hww3p"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_egyc0"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_dtng8"]
+
+[sub_resource type="Resource" id="Resource_ulxw6"]
+script = ExtResource("3_dtng8")
+statement_text = "Security tag found cut off in his jacket pocket."
+evidence_tag = "theft"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_nn452"]
+script = ExtResource("3_dtng8")
+statement_text = "Claims he already paid, receipt lost."
+evidence_tag = "theft_alibi"
+
+[resource]
+script = ExtResource("2_egyc0")
+suspect_name = "Hector Salas"
+crime_description = "Shoplifting — walked out with store merchandise."
+crime_tag = "theft"
+nature = ExtResource("1_hww3p")
+statement_pool = Array[ExtResource("3_dtng8")]([SubResource("Resource_ulxw6"), SubResource("Resource_nn452")])

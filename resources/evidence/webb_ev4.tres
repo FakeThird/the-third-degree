@@ -1,8 +1,0 @@
-[gd_resource type="Resource" script_class="Evidence" format=3]
-
-[ext_resource type="Script" uid="uid://y7k1yy0f4i6k" path="res://scripts/evidence.gd" id="1_jl23p"]
-
-[resource]
-script = ExtResource("1_jl23p")
-statement_text = "Insists he never even entered the store."
-evidence_tag = "theft_alibi"

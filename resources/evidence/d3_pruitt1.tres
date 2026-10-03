@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_nopaj"]
+
+[resource]
+script = ExtResource("1_nopaj")
+statement_text = "Neighbor isn't fully sure which house he saw him near."
+evidence_tag = "burglary_alibi"

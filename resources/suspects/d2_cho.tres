@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/regretful.tres" id="1_jp36d"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_6der0"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_xfiho"]
+
+[sub_resource type="Resource" id="Resource_rhic3"]
+script = ExtResource("3_xfiho")
+statement_text = "Site cameras place him climbing the fence at 1am."
+evidence_tag = "trespass"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_h8yqv"]
+script = ExtResource("3_xfiho")
+statement_text = "Claims he was looking for a shortcut home."
+evidence_tag = "trespass_alibi"
+
+[resource]
+script = ExtResource("2_6der0")
+suspect_name = "Danny Cho"
+crime_description = "Trespassing — found inside a closed construction site at night."
+crime_tag = "trespass"
+nature = ExtResource("1_jp36d")
+statement_pool = Array[ExtResource("3_xfiho")]([SubResource("Resource_rhic3"), SubResource("Resource_h8yqv")])

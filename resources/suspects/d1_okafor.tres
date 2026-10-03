@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/cautious.tres" id="1_5bwma"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_a163r"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_ghm7u"]
+
+[sub_resource type="Resource" id="Resource_7dub1"]
+script = ExtResource("3_ghm7u")
+statement_text = "Fire inspector found accelerant matching her garage stock."
+evidence_tag = "arson"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_wm71v"]
+script = ExtResource("3_ghm7u")
+statement_text = "Says the fire was an accident with the stove."
+evidence_tag = "arson_alibi"
+
+[sub_resource type="Resource" id="Resource_g2p50"]
+script = ExtResource("3_ghm7u")
+statement_text = "Insurance policy was increased two weeks before the fire."
+evidence_tag = "arson"
+is_matched = true
+
+[resource]
+script = ExtResource("2_a163r")
+suspect_name = "Wendy Okafor"
+crime_description = "Arson — insurance fraud, torched her own failing restaurant."
+crime_tag = "arson"
+nature = ExtResource("1_5bwma")
+statement_pool = Array[ExtResource("3_ghm7u")]([SubResource("Resource_7dub1"), SubResource("Resource_wm71v"), SubResource("Resource_g2p50")])

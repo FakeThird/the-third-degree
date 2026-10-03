@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/regretful.tres" id="1_uk6o6"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_o8ou2"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_sbdm7"]
+
+[resource]
+script = ExtResource("2_o8ou2")
+suspect_name = "Betty Lundgren"
+crime_description = "I did not ask what she was charged with. There was no reason to."
+crime_tag = "none"
+nature = ExtResource("1_uk6o6")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SuspectDialogueSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/suspect_dialogue_set.gd" id="1_l1cxj"]
+
+[resource]
+script = ExtResource("1_l1cxj")
+entrance = Array[String](["If they're here, they did something. It doesn't matter what the charge says."])
+first_talk = Array[String](["Criminals don't deserve the courtesy of being heard. Only the result of it."])
+consecutive_talk = Array[String](["I've stopped listening to what they say. Only to whether they've said it yet."])
+threatened = Array[String](["Fear is just the truth arriving early."])
+coerced = Array[String](["Kindness gets to the same place. Slower."])
+confession = Array[String](["Good. One less excuse walking around free."])

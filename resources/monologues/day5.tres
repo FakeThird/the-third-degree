@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="MonologueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/monologue_data.gd" id="1_e4vnw"]
+
+[resource]
+script = ExtResource("1_e4vnw")
+day_number = 5
+open_lines = Array[String](["Last file of the stack. There is no stack after this one."])
+close_lines = Array[String](["I don't remember the last time I read a file before the door opened.", "I don't think I need to anymore.", "Confessio est regina probationum.", "God — if You are listening — I have sent men to die who did nothing.", "I knew. Every time, I knew, and I told myself I didn't.", "There is no file for what I am now.", "There is no one left to confess to but You."])

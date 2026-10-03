@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_has8g"]
+
+[resource]
+script = ExtResource("1_has8g")
+statement_text = "Bruising pattern is consistent with mutual contact."
+evidence_tag = "assault_alibi"

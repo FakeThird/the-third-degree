@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/nature_data.gd" id="1_m3sb4"]
+
+[resource]
+script = ExtResource("1_m3sb4")
+nature_name = "Stoic"
+display_name = "Stoic"
+description = "Threats and comfort barely move them."
+guard_shift_multiplier = 0.5

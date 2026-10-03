@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/patient.tres" id="1_qsriw"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_v6l4h"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_fcg3j"]
+
+[resource]
+script = ExtResource("2_v6l4h")
+suspect_name = "Oscar Whitfield"
+crime_description = "Suspicious person — matched a general description radioed in twenty minutes earlier. The description was three words long."
+crime_tag = "suspicious_person"
+base_guard = 45.0
+nature = ExtResource("1_qsriw")

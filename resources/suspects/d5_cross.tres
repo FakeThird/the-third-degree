@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/stoic.tres" id="1_tpv73"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_yhl30"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_d4hya"]
+
+[resource]
+script = ExtResource("2_yhl30")
+suspect_name = "Daniel Cross"
+crime_description = "No charge was read aloud. No file was opened. He is here because a name was needed today, and his was the one handed to me."
+crime_tag = "none"
+nature = ExtResource("1_tpv73")

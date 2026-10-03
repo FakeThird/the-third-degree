@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/nervous.tres" id="1_tg8xc"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_ujos1"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_boyb0"]
+
+[resource]
+script = ExtResource("2_ujos1")
+suspect_name = "Rosalind Kemp"
+crime_description = "The file is three lines long. None of them say what she did."
+crime_tag = "none"
+nature = ExtResource("1_tg8xc")

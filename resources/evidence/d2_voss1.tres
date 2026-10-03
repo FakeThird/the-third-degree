@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_11nla"]
+
+[resource]
+script = ExtResource("1_11nla")
+statement_text = "Arresting officer's report cites visible intoxication."
+evidence_tag = "disorderly"
+is_matched = true

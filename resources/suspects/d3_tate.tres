@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/patient.tres" id="1_30av6"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_ih6m5"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_0p4ch"]
+
+[sub_resource type="Resource" id="Resource_ok5a1"]
+script = ExtResource("3_0p4ch")
+statement_text = "Register count was off by a small, inconclusive amount."
+evidence_tag = "theft_alibi"
+
+[sub_resource type="Resource" id="Resource_8yvgb"]
+script = ExtResource("3_0p4ch")
+statement_text = "Says the drawer was already short when he started his shift."
+evidence_tag = "theft_alibi"
+
+[sub_resource type="Resource" id="Resource_wvxav"]
+script = ExtResource("3_0p4ch")
+statement_text = "No camera on the register itself."
+evidence_tag = "theft_alibi"
+
+[resource]
+script = ExtResource("2_ih6m5")
+suspect_name = "Samuel Tate"
+crime_description = "Theft — missing register cash, suspect was on shift."
+crime_tag = "theft"
+base_guard = 55.0
+nature = ExtResource("1_30av6")
+statement_pool = Array[ExtResource("3_0p4ch")]([SubResource("Resource_ok5a1"), SubResource("Resource_8yvgb"), SubResource("Resource_wvxav")])

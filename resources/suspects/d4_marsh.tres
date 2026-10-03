@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/cautious.tres" id="1_gxiix"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_x8oyr"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_m0ehe"]
+
+[resource]
+script = ExtResource("2_x8oyr")
+suspect_name = "Theo Marsh"
+crime_description = "Failure to produce identification — asked why he was being stopped, charged with obstruction for asking."
+crime_tag = "obstruction"
+base_guard = 45.0
+nature = ExtResource("1_gxiix")

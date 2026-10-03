@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_c4pqv"]
+
+[resource]
+script = ExtResource("1_c4pqv")
+statement_text = "No camera on the register itself."
+evidence_tag = "theft_alibi"

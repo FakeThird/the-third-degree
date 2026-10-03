@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/nature_data.gd" id="1_um2if"]
+
+[resource]
+script = ExtResource("1_um2if")
+nature_name = "Aggressive"
+display_name = "Aggressive"
+description = "Every failure makes the next one worse."
+extreme_push_multiplier = 1.5
+fail_streak_penalty = 8.0

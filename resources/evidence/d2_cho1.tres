@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_q05nk"]
+
+[resource]
+script = ExtResource("1_q05nk")
+statement_text = "Site cameras place him climbing the fence at 1am."
+evidence_tag = "trespass"
+is_matched = true

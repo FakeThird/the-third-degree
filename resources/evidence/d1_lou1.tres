@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_5j3ra"]
+
+[resource]
+script = ExtResource("1_5j3ra")
+statement_text = "Voicemail recording is his voice, confirmed by two witnesses."
+evidence_tag = "extortion"
+is_matched = true

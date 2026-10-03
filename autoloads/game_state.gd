@@ -22,7 +22,7 @@ var quota_by_day: Dictionary = {
 	2: 2,
 	3: 2,
 	4: 2,
-	5: 1,
+	5: 5,
 }
 var confessions_today: int = 0
 

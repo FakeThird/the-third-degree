@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/nervous.tres" id="1_cep7u"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_txpab"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_w3h8b"]
+
+[sub_resource type="Resource" id="Resource_j8mi6"]
+script = ExtResource("3_w3h8b")
+statement_text = "Paint can found in her bag matches the brand used."
+evidence_tag = "vandalism"
+is_matched = true
+
+[sub_resource type="Resource" id="Resource_qcrmm"]
+script = ExtResource("3_w3h8b")
+statement_text = "Says she was just walking past."
+evidence_tag = "vandalism_alibi"
+
+[resource]
+script = ExtResource("2_txpab")
+suspect_name = "Clara Dunmore"
+crime_description = "Vandalism — spray paint across a storefront."
+crime_tag = "vandalism"
+base_guard = 45.0
+nature = ExtResource("1_cep7u")
+statement_pool = Array[ExtResource("3_w3h8b")]([SubResource("Resource_j8mi6"), SubResource("Resource_qcrmm")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Suspect" format=3]
+
+[ext_resource type="Resource" path="res://resources/natures/aggressive.tres" id="1_n17ev"]
+[ext_resource type="Script" path="res://scripts/suspect.gd" id="2_n8bcy"]
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="3_4rcsc"]
+[ext_resource type="Resource" path="res://resources/special_cases/linden_strangle.tres" id="3_n8bcy"]
+
+[resource]
+script = ExtResource("2_n8bcy")
+suspect_name = "Gus Linden"
+crime_description = "Curfew violation — out after the district line's posted hour, in a neighborhood he does not live in. That is the entire file."
+crime_tag = "curfew"
+base_guard = 55.0
+nature = ExtResource("1_n17ev")
+special_case = ExtResource("3_n8bcy")

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Evidence" format=3]
+
+[ext_resource type="Script" path="res://scripts/evidence.gd" id="1_mfqxr"]
+
+[resource]
+script = ExtResource("1_mfqxr")
+statement_text = "Signature expert is unsure if it's a match."
+evidence_tag = "fraud_alibi"
