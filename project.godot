@@ -21,9 +21,10 @@ GameState="*uid://bsnr0uw1pue2x"
 SignalBus="*uid://pl2gtb8m2a8o"
 SuspectManager="*uid://c63yomerwprmu"
 InterrogationController="*uid://bn1u2mbbxqr4n"
-EndingEvaluator="*uid://7854saxju8uu"
+EndingEvaluator="uid://7854saxju8uu"
 MonologueManager="*uid://cekau57uodwod"
 DialogueResolver="*uid://sbmpwdei03ej"
+AssetManager="*uid://cgqlq1jirpijy"
 
 [display]
 

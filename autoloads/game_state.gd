@@ -15,25 +15,31 @@ var current_day: int = 1
 var day_budget_max: int = 30
 var day_budget_remaining: int = day_budget_max
 
-var quota_by_act: Dictionary = {
-	1: 1,
+## Confessions required to pass each day. Adjustable per day — add/change
+## entries freely. Missing a day here falls back to 2.
+var quota_by_day: Dictionary = {
+	1: 2,
 	2: 2,
-	3: 3,
+	3: 2,
+	4: 2,
+	5: 1,
 }
 var confessions_today: int = 0
 
 var total_confessions: int = 0
 var coerced_confessions: int = 0
 var days_quota_missed: int = 0
+var day5_marquee_triggered: bool = false
 
-# Prevents evaluate_quota() from double-firing if both the budget-exhaustion
-# path AND the roster-exhaustion path try to call it for the same day.
 var _quota_evaluated_today: bool = false
 
-var secret_ending_flag: bool = false
 
 # --- Public methods ---
 func spend_budget(action_name: String) -> bool:
+	# Day 5: the clock is frozen — every action is "free," by design.
+	if current_day == 5:
+		return true
+
 	var cost: int = ACTION_COSTS.get(action_name, 0)
 	if cost > day_budget_remaining:
 		return false
@@ -52,28 +58,31 @@ func register_confession(was_coerced: bool) -> void:
 
 
 func quota_required() -> int:
-	return quota_by_act.get(SuspectManager.current_act, 1)
+	return quota_by_day.get(current_day, 2)
 
 
-## Public now (was _evaluate_quota, private) — called both when budget hits
-## zero mid-suspect (via spend_budget above) and when the suspect roster
-## empties with budget still remaining (called externally by ui_test_room.gd).
-## Guarded so it only ever fires once per day regardless of which path gets
-## there first.
 func evaluate_quota() -> void:
 	if _quota_evaluated_today:
 		return
 	_quota_evaluated_today = true
-
 	var met := confessions_today >= quota_required()
 	if not met:
 		days_quota_missed += 1
 	SignalBus.day_ended.emit(met)
 
 
+## Advances to a genuinely new day.
 func start_new_day() -> void:
 	current_day += 1
 	day_budget_remaining = day_budget_max
 	confessions_today = 0
 	_quota_evaluated_today = false
 	SignalBus.day_started.emit(current_day)
+
+
+## Resets for a repeat of the SAME day — quota was missed. Day number does
+## not change.
+func reset_for_day_repeat() -> void:
+	day_budget_remaining = day_budget_max
+	confessions_today = 0
+	_quota_evaluated_today = false

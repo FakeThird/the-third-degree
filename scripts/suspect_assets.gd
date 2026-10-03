@@ -1,20 +1,20 @@
-## Placeholder for the future hand-footage pipeline (Part 6/7 — blocked on
-## unfilmed assets). Texture2D stands in for whatever the real asset type
-## ends up being (likely SpriteFrames for the PNG-sequence AnimatedSprite2D
-## pipeline once filming exists). Swap the type then; the resolution
-## pattern below won't need to change.
+## Folder-based per-suspect visual asset overrides, keyed by the same
+## DialogueCategory constants the dialogue system uses. Each folder should
+## contain a zero-padded PNG sequence (frame_0001.png, frame_0002.png, ...)
+## matching Part 6's existing footage-export convention.
 class_name SuspectAssets
 extends Resource
 
-@export var default_asset: Texture2D
+const SILENT := "__none__"
 
-## Category (matches DialogueCategory constants) -> Texture2D. Lets a
-## specific moment (e.g. guard_maxed) swap to a different asset than the
-## suspect's default.
-@export var scenario_assets: Dictionary = {}
+## Used for any category not explicitly listed in scenario_folders below.
+@export var default_folder: String = ""
+
+## Category (DialogueCategory constant) -> folder path under res://.
+## Set a value to SuspectAssets.SILENT to explicitly opt a category out of
+## even the default_folder fallback — distinct from just leaving it unset.
+@export var scenario_folders: Dictionary = {}
 
 
-func get_asset(category: String = "") -> Texture2D:
-	if scenario_assets.has(category):
-		return scenario_assets[category]
-	return default_asset
+func get_folder(category: String) -> String:
+	return scenario_folders.get(category, "")

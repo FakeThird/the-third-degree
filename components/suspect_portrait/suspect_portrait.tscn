@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ca1xf0ivbk7uj"]
+
+[ext_resource type="Script" uid="uid://btccxdeq26x6m" path="res://components/suspect_portrait/suspect_portrait.gd" id="1_m8l4u"]
+
+[node name="SuspectPortrait" type="Node2D" unique_id=921775042]
+script = ExtResource("1_m8l4u")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1364743799]
