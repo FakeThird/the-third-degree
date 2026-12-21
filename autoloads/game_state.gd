@@ -40,12 +40,10 @@ func spend_budget(action_name: String) -> bool:
 	if current_day == 5:
 		return true
 
-	var cost: int = ACTION_COSTS.get(action_name, 0)
-	if cost > day_budget_remaining:
-		return false
-	day_budget_remaining -= cost
 	if day_budget_remaining <= 0:
-		evaluate_quota()
+		return false
+	var cost: int = ACTION_COSTS.get(action_name, 0)
+	day_budget_remaining = max(0, day_budget_remaining - cost)
 	return true
 
 

@@ -7,6 +7,7 @@ enum State { HIDDEN, FILLING, COMPLETE }
 
 # --- Exported config ---
 @export var chars_per_second: float = 40.0
+@export_range(0.0, 1.0) var bg_alpha: float = 0.35
 
 
 # --- Onready references ---
@@ -23,11 +24,10 @@ var _visible_chars: float = 0.0
 
 # --- Virtual methods ---
 func _ready() -> void:
+	_apply_bg_alpha()
 	hide()
 	set_process(false)
 	SignalBus.dialogue_queued.connect(_on_dialogue_queued)
-	print("DialogueBox ready, connected to dialogue_queued")
-
 
 
 func _input(event: InputEvent) -> void:
@@ -47,12 +47,38 @@ func _process(delta: float) -> void:
 		_complete_current_line()
 
 
+# --- Public methods ---
+## Drops any pending lines and closes immediately. Used when something bigger
+## (a day ending, a monologue) must take over the screen.
+func force_close() -> void:
+	_queue.clear()
+	if _state == State.HIDDEN and not visible:
+		return
+	set_process(false)
+	_close()
+
+
 # --- Private methods ---
+func _apply_bg_alpha() -> void:
+	var sb: StyleBox = get_theme_stylebox("panel")
+	if sb == null:
+		return
+	var copy: StyleBox = sb.duplicate()
+	if copy is StyleBoxFlat:
+		copy.bg_color.a = bg_alpha
+	elif copy is StyleBoxTexture:
+		copy.modulate_color.a = bg_alpha
+	else:
+		return
+	add_theme_stylebox_override("panel", copy)
+
+
 func _on_dialogue_queued(lines: Array[String]) -> void:
 	if lines.is_empty():
 		return
 	_queue = lines.duplicate()
 	_show_next_line()
+
 
 func _show_next_line() -> void:
 	if _queue.is_empty():

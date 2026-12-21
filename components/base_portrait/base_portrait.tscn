@@ -12,6 +12,13 @@
 [ext_resource type="Texture2D" uid="uid://cbeowsabvhley" path="res://assets/assets/Patient.jpg" id="10_5rjm7"]
 
 [node name="BasePortrait" type="TextureRect" unique_id=885668045]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
 script = ExtResource("1_gcw0w")
 base_texture = ExtResource("2_puxjd")
 ejected_texture = ExtResource("3_1frcs")

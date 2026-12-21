@@ -33,16 +33,29 @@ func _ready() -> void:
 	_hide_review_subbuttons()
 
 
+## Single-line dialogue. Always sends a properly typed Array[String];
+## a bare ["..."] literal arrives untyped and is silently rejected.
+func _say(text: String) -> void:
+	var lines: Array[String] = [text]
+	SignalBus.dialogue_queued.emit(lines)
+
+
 func unlock() -> void:
 	_locked = false
 	_clear_pending()
 	_set_action_buttons_enabled(true)
 
 
+func lock() -> void:
+	_locked = true
+	_clear_pending()
+	_set_action_buttons_enabled(false)
+
+
 func _on_day5_corruption_triggered() -> void:
 	_corrupted = true
 	talk_button.text = "Send"
-	review_button.text = "Him"
+	review_button.text = "Them"
 	threaten_button.text = "To"
 	coerce_button.text = "Die"
 
@@ -84,7 +97,10 @@ func _on_talk_pressed() -> void:
 	_clear_pending()
 	var result: Dictionary = InterrogationController._talk()
 	if not result.get("success", false) and result.get("reason", "") == "no_budget":
-		SignalBus.dialogue_queued.emit(["No budget left today."])
+		_say("The hour is up. There's nothing left to give this room.")
+		return
+	if result.get("reason", "") == "nothing_left":
+		_say("Whatever they had, they've given. The rest is silence.")
 		return
 
 	var suspect := InterrogationController.suspect
@@ -96,18 +112,21 @@ func _on_talk_pressed() -> void:
 
 	if result["success"]:
 		if result.get("nature_revealed", false):
+			var nature_fallback: Array[String] = ["This one seems... %s." % suspect.nature.display_name]
 			lines.append_array(DialogueResolver.resolve(
-				suspect, DialogueCategory.NATURE_REVEALED,
-				["This one seems... %s." % suspect.nature.display_name]
+				suspect, DialogueCategory.NATURE_REVEALED, nature_fallback
 			))
 		var talk_fallback: Array[String] = []
 		if result.get("statement", null) != null:
 			talk_fallback = ["They let something slip."]
 		else:
-			talk_fallback = ["You get them talking."]
+			talk_fallback = ["They speak, but say nothing that matters."]
 		lines.append_array(DialogueResolver.resolve(suspect, category, talk_fallback))
+		if result.get("statement", null) != null:
+			lines.append(result["statement"].statement_text)
 	else:
-		lines.append_array(DialogueResolver.resolve(suspect, category, ["They stay quiet."]))
+		var quiet_fallback: Array[String] = ["They stay quiet."]
+		lines.append_array(DialogueResolver.resolve(suspect, category, quiet_fallback))
 
 	if not lines.is_empty():
 		SignalBus.dialogue_queued.emit(lines)
@@ -122,7 +141,7 @@ func _on_review_pressed() -> void:
 	_clear_pending()
 	var suspect := InterrogationController.suspect
 	if suspect.available_statements.is_empty() and GameState.current_day < 4:
-		SignalBus.dialogue_queued.emit(["Nothing to review yet — try Talk first."])
+		_say("There's nothing in the file I can put in front of them. Not yet.")
 		return
 	SignalBus.review_opened.emit(suspect.available_statements)
 
@@ -169,10 +188,11 @@ func _on_threaten_pressed() -> void:
 	var suspect := InterrogationController.suspect
 	var result: Dictionary = InterrogationController.threaten()
 	if result.get("reason", "") == "no_budget":
-		SignalBus.dialogue_queued.emit(["No budget left today."])
+		_say("The hour is up.")
 		return
 
-	var lines: Array[String] = DialogueResolver.resolve(suspect, DialogueCategory.THREATENED, ["You lean in hard."])
+	var fallback: Array[String] = ["You lean in hard."]
+	var lines: Array[String] = DialogueResolver.resolve(suspect, DialogueCategory.THREATENED, fallback)
 	if result.get("guard_maxed", false):
 		lines.append_array(DialogueResolver.resolve(suspect, DialogueCategory.GUARD_MAXED, []))
 	if not lines.is_empty():
@@ -189,10 +209,11 @@ func _on_coerce_pressed() -> void:
 	var suspect := InterrogationController.suspect
 	var result: Dictionary = InterrogationController.coerce()
 	if result.get("reason", "") == "no_budget":
-		SignalBus.dialogue_queued.emit(["No budget left today."])
+		_say("The hour is up.")
 		return
 
-	var lines: Array[String] = DialogueResolver.resolve(suspect, DialogueCategory.COERCED, ["You ease off, offer them a way out."])
+	var fallback: Array[String] = ["You ease off, offer them a way out."]
+	var lines: Array[String] = DialogueResolver.resolve(suspect, DialogueCategory.COERCED, fallback)
 	if result.get("rapport_maxed", false):
 		lines.append_array(DialogueResolver.resolve(suspect, DialogueCategory.RAPPORT_MAXED, []))
 	if not lines.is_empty():
@@ -205,19 +226,19 @@ func _on_interrogation_resolved(_signal_arg, _reason: String) -> void:
 	_set_action_buttons_enabled(false)
 
 
-func _show_result(action_name: String, result: Dictionary) -> void:
+func _show_result(_action_name: String, result: Dictionary) -> void:
 	if result.get("reason", "") == "no_budget":
-		SignalBus.dialogue_queued.emit(["No budget left today."])
+		_say("The hour is up.")
 		return
 	if result.get("reason", "") == "no_statement":
-		SignalBus.dialogue_queued.emit(["Nothing to work with yet."])
+		_say("I have nothing to put in front of them.")
 		return
 	if InterrogationController.suspect.resolve >= 100.0:
 		return
 	if result["success"]:
-		SignalBus.dialogue_queued.emit(["%s lands. Resolve rising." % action_name])
+		_say("That landed. Something in their face gives way.")
 	else:
-		SignalBus.dialogue_queued.emit(["%s falls flat. They pull back." % action_name])
+		_say("That missed. They pull back into themselves.")
 
 
 func _show_review_subbuttons() -> void:

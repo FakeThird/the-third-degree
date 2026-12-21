@@ -31,7 +31,11 @@ var day_rosters: Dictionary = {
 		"res://resources/suspects/d4_whitfield.tres",
 	],
 	5: [
-		"res://resources/suspects/d5_first.tres",
+		"res://resources/suspects/d5_cross.tres",
+		"res://resources/suspects/d5_kemp.tres",
+		"res://resources/suspects/d5_qadir.tres",
+		"res://resources/suspects/d5_lundgren.tres",
+		"res://resources/suspects/d5_ortiz.tres",
 	],
 }
 var current_act: int = 1
@@ -58,6 +62,9 @@ func start_day(day_number: int) -> void:
 
 	for path: String in paths:
 		var res: Suspect = load(path)
+		if res == null:
+			push_warning("SuspectManager: could not load suspect file: %s" % path)
+			continue
 		_queue.append(res)
 
 
